@@ -161,3 +161,14 @@
 - Unity editor 6000.0.58f2 installer verified as a valid Unity-signed PE (`Get-AuthenticodeSignature` → `Valid`); the API's `downloadSize` is 256 B short of the real file, so an exact-size check flagged a good download as corrupt. Installed into a user-writable path (`C:\Users\kiifu\Unity\6000.0.58f2`) because `Program Files` needs UAC and approvals are disabled in this session.
 **Artefacts:** `tools/blender/plantlib.py`, `tools/blender/species/{telang,pandan}.py`, `tools/species/{telang,pandan}.json`, `tools/garden_budget.py`, `Assets/Garden/layout.json`, `Assets/Plants/{telang,pandan}/*`; commits `5f44d65`, `b330c33`; comments on issues #7, #8, #9.
 **Status:** ✅ confirmed (budgets and build numbers re-measured; billboards inspected as images)
+
+### 2026-12-11 16:54 — Unity garden assembled: 21 plants, gaze, budget gate
+**What happened:** Created the Unity 6000.0.58f2 project in place, wrote the scene builder and the runtime, and built the garden from the manifests. Editor renders confirm all three species standing in their beds; the budget gate reports PASS.
+**Found / changed:**
+- `GameObject.Instantiate` on an **FBX model asset** is a trap in a script-built scene: it packs the meshes into the build (sharedassets jumps 60 KB → 1.8 MB) but the instance does not appear in the built player. The built player then dies with `level0 is corrupted` / `[Position out of bounds!]`, while a scene with the same ground/rig/sun and **no** plant instances runs fine.
+- Editor-side numbers: **181,470 tris / 169 draw calls** worst case (limits 1,500,000 / 500) → PASS. Per bed: hibiscus 90,000/78 (6), telang 47,050/40 (5), pandan 44,220/50 (10).
+- Compile blockers: no `com.unity.ugui` in a bare 6.0 project, so the info card is a quad + `TextMesh`; `EventSystems` import removed.
+- LODGroup heights are **screen-relative**, so one fixed height set put a 0.9 m pandan billboard at 9 m; heights are now derived per species from `bounds_m` and `layout.lod_distance_m`.
+- Billboards were black quads until given an `Unlit/Transparent Cutout` material with `_Cutoff 0.35`; that material is now a real asset (`Assets/Materials/billboard_*.mat`) because inline materials are not serialisable assets.
+**Artefacts:** `Assets/Editor/{GardenBuild,GardenCapture,GardenBudgetCheck,BuildDesktop}.cs`, `Assets/Scripts/Data/PlantManifest.cs`, `Assets/Scripts/Runtime/{PlantLibrary,GazeTeleport,PlantInfoCard,DesktopRigSimulator,BillboardFaceCamera,StartupScreenshot}.cs`, `Assets/Scenes/Garden.unity`, `Assets/Materials/*.mat`; commits `c885337`, `32a61a9`; capture stills `C:/tmp/garden-view.png`, `C:/tmp/garden-close.png`.
+**Status:** ⚠️ provisional — scene and editor rendering confirmed; **the standalone build is broken** (level0 corruption) and the desktop player is not shippable yet. Editor Play mode works.

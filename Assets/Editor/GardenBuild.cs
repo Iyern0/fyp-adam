@@ -186,6 +186,33 @@ namespace MalaysianGarden.EditorTools
         }
 
         /// <summary>
+        /// Materials created with `new Material()` inside an editor script are not assets;
+        /// leaving them embedded in the scene corrupted the built player. Every material
+        /// this builder uses therefore exists as a real .mat asset under Assets/Materials.
+        /// </summary>
+        static Material MaterialAsset(string name, string shaderName, Color color,
+            Texture2D texture = null, float cutoff = 0f)
+        {
+            var path = $"Assets/Materials/{name}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+            {
+                if (texture != null) existing.mainTexture = texture;
+                return existing;
+            }
+
+            Directory.CreateDirectory("Assets/Materials");
+            var shader = Shader.Find(shaderName) ?? Shader.Find("Standard");
+            var material = new Material(shader) { name = name };
+            if (material.HasProperty("_Color")) material.color = color;
+            if (texture != null) material.mainTexture = texture;
+            if (cutoff > 0f && material.HasProperty("_Cutoff")) material.SetFloat("_Cutoff", cutoff);
+
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        /// <summary>
         /// The exported billboard PNG carries alpha; without a cutout material the quad
         /// renders as a black rectangle. Uses Unlit so it never picks up scene lighting.
         /// </summary>
@@ -195,9 +222,8 @@ namespace MalaysianGarden.EditorTools
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (texture == null) Debug.LogError($"[Garden] no billboard texture at {path}");
 
-            var shader = Shader.Find("Unlit/Transparent Cutout") ?? Shader.Find("Unlit/Color");
-            var material = new Material(shader) { mainTexture = texture };
-            if (material.HasProperty("_Cutoff")) material.SetFloat("_Cutoff", 0.35f);
+            var material = MaterialAsset($"billboard_{species}", "Unlit/Transparent Cutout",
+                Color.white, texture, 0.35f);
 
             foreach (var renderer in renderers)
             {
@@ -233,12 +259,8 @@ namespace MalaysianGarden.EditorTools
             ground.transform.localScale = new Vector3(6f, 1f, 6f);   // 60 x 60 m
             ground.AddComponent<TeleportTarget>();
 
-            var shader = Shader.Find("Standard");
-            if (shader != null)
-            {
-                var mat = new Material(shader) { color = new Color(0.22f, 0.26f, 0.18f) };
-                ground.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            }
+            var material = MaterialAsset("ground", "Standard", new Color(0.22f, 0.26f, 0.18f));
+            ground.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         static void CreateSun()
@@ -274,6 +296,8 @@ namespace MalaysianGarden.EditorTools
 
             var simulator = rig.AddComponent<DesktopRigSimulator>();
             simulator.view = camera;
+
+            rig.AddComponent<StartupScreenshot>();
         }
     }
 }
