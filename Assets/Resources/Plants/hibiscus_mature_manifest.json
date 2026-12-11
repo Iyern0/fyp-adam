@@ -1,0 +1,186 @@
+{
+  "species": "hibiscus",
+  "stage": "mature",
+  "stage_scale": 0.72,
+  "stage_flowers": true,
+  "display": "Hibiscus rosa-sinensis",
+  "common": "Bunga Raya",
+  "status": "HERO_A",
+  "unit": "metre",
+  "up_axis": "Y",
+  "source_parts": 92,
+  "source_tris": 492140,
+  "textures_embedded": false,
+  "lods": {
+    "0": {
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD0.fbx",
+      "tris": 15000,
+      "requested_tris": 15000,
+      "parts": 92,
+      "materials": 13,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark",
+        "M_Hibiscus_Stigma"
+      ],
+      "dropped_below_m": 0.0
+    },
+    "1": {
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD1.fbx",
+      "tris": 11000,
+      "requested_tris": 11000,
+      "parts": 78,
+      "materials": 12,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.04
+    },
+    "2": {
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD2.fbx",
+      "tris": 2500,
+      "requested_tris": 2500,
+      "parts": 26,
+      "materials": 8,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.12
+    },
+    "3": {
+      "kind": "billboard",
+      "file": "mature_hibiscus_Billboard.fbx",
+      "tris": 2,
+      "texture": "mature_hibiscus_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.933,
+      "height_m": 1.587
+    }
+  },
+  "bounds_m": {
+    "x": [
+      -0.634,
+      0.634
+    ],
+    "y": [
+      -0.634,
+      0.634
+    ],
+    "z": [
+      -0.678,
+      1.544
+    ]
+  },
+  "lods_list": [
+    {
+      "lod": 0,
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD0.fbx",
+      "tris": 15000,
+      "requested_tris": 15000,
+      "parts": 92,
+      "materials": 13,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark",
+        "M_Hibiscus_Stigma"
+      ],
+      "dropped_below_m": 0.0
+    },
+    {
+      "lod": 1,
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD1.fbx",
+      "tris": 11000,
+      "requested_tris": 11000,
+      "parts": 78,
+      "materials": 12,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.04
+    },
+    {
+      "lod": 2,
+      "kind": "mesh",
+      "file": "mature_hibiscus_LOD2.fbx",
+      "tris": 2500,
+      "requested_tris": 2500,
+      "parts": 26,
+      "materials": 8,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.12
+    },
+    {
+      "lod": 3,
+      "kind": "billboard",
+      "file": "mature_hibiscus_Billboard.fbx",
+      "tris": 2,
+      "texture": "mature_hibiscus_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.933,
+      "height_m": 1.587
+    }
+  ]
+}

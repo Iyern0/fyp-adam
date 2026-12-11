@@ -1,0 +1,150 @@
+{
+  "species": "telang",
+  "stage": "seedling",
+  "stage_scale": 0.4,
+  "stage_flowers": false,
+  "display": "Clitoria ternatea",
+  "common": "Bunga Telang",
+  "status": "HERO_B",
+  "unit": "metre",
+  "up_axis": "Y",
+  "source_parts": 4,
+  "source_tris": 8370,
+  "textures_embedded": false,
+  "lods": {
+    "0": {
+      "kind": "mesh",
+      "file": "seedling_telang_LOD0.fbx",
+      "tris": 8370,
+      "requested_tris": 15000,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.0
+    },
+    "1": {
+      "kind": "mesh",
+      "file": "seedling_telang_LOD1.fbx",
+      "tris": 4000,
+      "requested_tris": 4000,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.03
+    },
+    "2": {
+      "kind": "mesh",
+      "file": "seedling_telang_LOD2.fbx",
+      "tris": 2200,
+      "requested_tris": 2200,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.08
+    },
+    "3": {
+      "kind": "billboard",
+      "file": "seedling_telang_Billboard.fbx",
+      "tris": 2,
+      "texture": "seedling_telang_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.416,
+      "height_m": 0.832
+    }
+  },
+  "bounds_m": {
+    "x": [
+      -0.137,
+      0.11
+    ],
+    "y": [
+      -0.13,
+      0.116
+    ],
+    "z": [
+      0.0,
+      0.832
+    ]
+  },
+  "lods_list": [
+    {
+      "lod": 0,
+      "kind": "mesh",
+      "file": "seedling_telang_LOD0.fbx",
+      "tris": 8370,
+      "requested_tris": 15000,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.0
+    },
+    {
+      "lod": 1,
+      "kind": "mesh",
+      "file": "seedling_telang_LOD1.fbx",
+      "tris": 4000,
+      "requested_tris": 4000,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.03
+    },
+    {
+      "lod": 2,
+      "kind": "mesh",
+      "file": "seedling_telang_LOD2.fbx",
+      "tris": 2200,
+      "requested_tris": 2200,
+      "parts": 4,
+      "materials": 5,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
+      "dropped_below_m": 0.08
+    },
+    {
+      "lod": 3,
+      "kind": "billboard",
+      "file": "seedling_telang_Billboard.fbx",
+      "tris": 2,
+      "texture": "seedling_telang_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.416,
+      "height_m": 0.832
+    }
+  ]
+}

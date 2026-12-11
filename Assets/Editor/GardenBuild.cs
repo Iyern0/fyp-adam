@@ -46,7 +46,9 @@ namespace MalaysianGarden.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            var layout = JsonUtility.FromJson<GardenLayout>(File.ReadAllText(LayoutPath));
             CreateGround();
+            CreateBeds(layout);
             CreateSun();
             CreateRig();
 
@@ -111,7 +113,10 @@ namespace MalaysianGarden.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null)
             {
+                if (existing.HasProperty("_Color")) existing.color = color;
+                if (existing.HasProperty("_Glossiness")) existing.SetFloat("_Glossiness", 0.05f);
                 if (texture != null) existing.mainTexture = texture;
+                EditorUtility.SetDirty(existing);
                 return existing;
             }
 
@@ -156,6 +161,111 @@ namespace MalaysianGarden.EditorTools
 
             var material = MaterialAsset("ground", "Standard", new Color(0.22f, 0.26f, 0.18f));
             ground.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+
+        /// <summary>
+        /// One raised soil strip, a name board and a landing ring per bed, all placed from
+        /// layout.json so the planting plan and the things a visitor walks up to agree.
+        /// </summary>
+        static void CreateBeds(GardenLayout layout)
+        {
+            if (layout?.beds == null) return;
+
+            foreach (var bed in layout.beds)
+            {
+                var center = new Vector3(bed.center[0], 0.02f, bed.center[1]);
+
+                var soil = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                soil.name = $"Bed_{bed.id}";
+                soil.transform.position = center;
+                soil.transform.localScale = new Vector3(bed.size[0] * 0.1f, 1f, bed.size[1] * 0.1f);
+                soil.GetComponent<MeshRenderer>().sharedMaterial =
+                    MaterialAsset($"bed_{bed.id}", "Standard", new Color(0.16f, 0.12f, 0.08f));
+                soil.AddComponent<TeleportTarget>();
+
+                CreateLabelPost(bed);
+                CreateRing(bed, new Color(0.92f, 0.86f, 0.55f));
+            }
+        }
+
+        /// <summary>Board at eye height in front of the bed, readable from any side.</summary>
+        static void CreateLabelPost(BedPlan bed)
+        {
+            var postAt = new Vector3(
+                bed.center[0] - bed.size[0] * 0.5f + 0.45f,
+                0f,
+                bed.center[1] - bed.size[1] * 0.5f - 0.35f);
+
+            var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            post.name = $"LabelPost_{bed.id}";
+            post.transform.position = postAt + new Vector3(0f, 0.55f, 0f);
+            post.transform.localScale = new Vector3(0.05f, 0.55f, 0.05f);
+            post.GetComponent<MeshRenderer>().sharedMaterial =
+                MaterialAsset("post_wood", "Standard", new Color(0.24f, 0.17f, 0.11f));
+
+            var paper = MaterialAsset("board_paper", "Standard", new Color(0.95f, 0.93f, 0.86f));
+
+            // One face, aimed at the path the visitor walks in from (-Z). A blank back is honest signage:
+            // a text mesh seen from behind would read mirrored, so there is deliberately only one.
+            var board = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            board.name = $"LabelBoard_{bed.id}";
+            board.transform.position = postAt + new Vector3(0f, 1.16f, 0f);
+            board.transform.rotation = Quaternion.Euler(0f, 180f, 0f);   // Quad's front faces +Z by default
+            board.transform.localScale = new Vector3(1.5f, 0.46f, 1f);
+            board.GetComponent<MeshRenderer>().sharedMaterial = paper;
+
+            var text = new GameObject($"LabelText_{bed.id}");
+            text.transform.position = board.transform.position + new Vector3(0f, 0f, -0.012f);
+            text.transform.rotation = Quaternion.Euler(0f, 0f, 0f);        // glyphs face -Z, the path
+            var mesh = text.AddComponent<TextMesh>();
+            mesh.text = $"<b>{bed.label_my}</b>\n<size=30><i>{bed.label_en}</i></size>\n" +
+                        "<size=22>3 stages: seedling / mature / flowering</size>";
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.characterSize = 0.021f;
+            mesh.fontSize = 72;
+            mesh.richText = true;
+            mesh.color = new Color(0.10f, 0.08f, 0.05f);
+        }
+
+        /// <summary>A flat annulus marked as a landing spot: 64 triangles, no transparency.</summary>
+        static void CreateRing(BedPlan bed, Color colour)
+        {
+            var ring = new GameObject($"Ring_{bed.id}");
+            ring.transform.position = new Vector3(bed.stand[0], 0.012f, bed.stand[1]);
+            ring.AddComponent<MeshFilter>().sharedMesh = AnnulusMesh(0.52f, 0.68f, 48);
+            ring.AddComponent<MeshRenderer>().sharedMaterial =
+                MaterialAsset("ring_paint", "Standard", colour);
+            ring.AddComponent<TeleportTarget>();
+        }
+
+        static Mesh AnnulusMesh(float inner, float outer, int segments)
+        {
+            var vertices = new Vector3[segments * 2];
+            var triangles = new int[segments * 6];
+            for (var i = 0; i < segments; i++)
+            {
+                var angle = i * Mathf.PI * 2f / segments;
+                var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                vertices[i * 2] = dir * inner;
+                vertices[i * 2 + 1] = dir * outer;
+
+                var next = (i + 1) % segments;
+                triangles[i * 6 + 0] = i * 2;
+                triangles[i * 6 + 1] = next * 2;
+                triangles[i * 6 + 2] = i * 2 + 1;
+                triangles[i * 6 + 3] = i * 2 + 1;
+                triangles[i * 6 + 4] = next * 2;
+                triangles[i * 6 + 5] = next * 2 + 1;
+            }
+
+            var mesh = new Mesh { name = $"annulus_{inner:0.00}_{outer:0.00}" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static void CreateSun()

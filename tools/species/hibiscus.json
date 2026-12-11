@@ -6,7 +6,29 @@
   "module": "../../hibiscus_blender.py",
   "entry": "build_hibiscus",
   "export_for_maya": false,
-  "lod_tris": { "0": 15000, "1": 11000, "2": 2500, "3": 2 },
-  "lod_drop_m": { "1": 0.04, "2": 0.12 },
-  "notes": "Budgets are measured, not guessed: collapse decimation floors at ~10.6k tris on this 92-part asset, so LOD1 keeps full parts and stops at the floor, while LOD2 drops parts under 12 cm (stigmas, anthers, filaments) to reach ~2.3k. See C:/tmp/threshold_probe.py output in WORKLOG."
+  "lod_tris": {
+    "0": 15000,
+    "1": 11000,
+    "2": 2500,
+    "3": 2
+  },
+  "lod_drop_m": {
+    "1": 0.04,
+    "2": 0.12
+  },
+  "notes": "Budgets are measured, not guessed: collapse decimation floors at ~10.6k tris on this 92-part asset, so LOD1 keeps full parts and stops at the floor, while LOD2 drops parts under 12 cm (stigmas, anthers, filaments) to reach ~2.3k. See C:/tmp/threshold_probe.py output in WORKLOG.",
+  "stages": {
+    "seedling": {
+      "scale": 0.38,
+      "flowers": false
+    },
+    "mature": {
+      "scale": 0.72,
+      "flowers": true
+    },
+    "flowering": {
+      "scale": 1.0,
+      "flowers": true
+    }
+  }
 }

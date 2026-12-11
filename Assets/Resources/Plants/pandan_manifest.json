@@ -1,5 +1,8 @@
 {
   "species": "pandan",
+  "stage": "flowering",
+  "stage_scale": 1.0,
+  "stage_flowers": true,
   "display": "Pandanus amaryllifolius",
   "common": "Pandan",
   "status": "HERO_C",

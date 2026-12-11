@@ -6,6 +6,7 @@ namespace MalaysianGarden
     public class PlantIdentity : MonoBehaviour
     {
         public string species;
+        public string stage;
         public string commonName;
     }
 }

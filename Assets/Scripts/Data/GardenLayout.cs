@@ -13,11 +13,24 @@ namespace MalaysianGarden
     public class PlantPlanEntry
     {
         public string species;
+        public string stage = "flowering";
         public int count = 1;
         public string bed;
         public float[] origin = { 0f, 0f };
         public float spacing = 2f;
+        public int columns;
         public float rotation;
+    }
+
+    [Serializable]
+    public class BedPlan
+    {
+        public string id;
+        public string label_my;
+        public string label_en;
+        public float[] center = { 0f, 0f };
+        public float[] size = { 6f, 3f };
+        public float[] stand = { 0f, 0f };
     }
 
     [Serializable]
@@ -34,6 +47,7 @@ namespace MalaysianGarden
         public int version = 1;
         public BudgetLimits budget = new BudgetLimits();
         public LodDistances lod_distance_m = new LodDistances();
+        public BedPlan[] beds = Array.Empty<BedPlan>();
         public PlantPlanEntry[] plants = Array.Empty<PlantPlanEntry>();
     }
 

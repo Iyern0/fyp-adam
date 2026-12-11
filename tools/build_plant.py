@@ -40,7 +40,7 @@ def load_species(key):
         return json.load(fh)
 
 
-def run_blender(blender, key, out_dir, lods):
+def run_blender(blender, key, out_dir, lods, stage):
     driver = os.path.join(REPO_ROOT, "tools", "blender", "plant_build.py")
     cmd = [
         blender,
@@ -54,6 +54,7 @@ def run_blender(blender, key, out_dir, lods):
         key,
         out_dir,
         ",".join(str(n) for n in lods),
+        stage,
     ]
     print(f"[build_plant] {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, errors="replace")
@@ -66,8 +67,8 @@ def run_blender(blender, key, out_dir, lods):
         raise SystemExit(f"blender exited {proc.returncode}")
 
 
-def report(out_dir, key, lods, budgets):
-    manifest_path = os.path.join(out_dir, key + "_manifest.json")
+def report(out_dir, key, lods, budgets, stage):
+    manifest_path = os.path.join(out_dir, f"{key}_{stage}_manifest.json")
     if not os.path.isfile(manifest_path):
         raise SystemExit(f"missing manifest: {manifest_path}")
     with open(manifest_path, "r", encoding="utf-8") as fh:
@@ -99,6 +100,8 @@ def main():
     ap.add_argument("species")
     ap.add_argument("--lods", default=None, help="comma separated LOD numbers (default: all in the species config)")
     ap.add_argument("--out", default=None, help="output directory (default: Assets/Plants/<species>)")
+    ap.add_argument("--stage", default="flowering",
+                    help="growth stage from the species config: flowering (default), mature, seedling")
     ap.add_argument("--blender", default=DEFAULT_BLENDER)
     args = ap.parse_args()
 
@@ -110,9 +113,15 @@ def main():
     if not os.path.isfile(args.blender):
         raise SystemExit(f"Blender not found: {args.blender} (override with --blender)")
 
+    stages = cfg.get("stages", {})
+    if args.stage not in stages:
+        raise SystemExit(
+            f"unknown stage '{args.stage}' for {args.species}. "
+            f"Known: {', '.join(sorted(stages)) or '(none - add a stages block to tools/species/%s.json)' % args.species}")
+
     os.makedirs(out_dir, exist_ok=True)
-    run_blender(args.blender, args.species, out_dir, lods)
-    report(out_dir, args.species, lods, budgets)
+    run_blender(args.blender, args.species, out_dir, lods, args.stage)
+    report(out_dir, args.species, lods, budgets, args.stage)
 
 
 if __name__ == "__main__":

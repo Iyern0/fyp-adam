@@ -1,5 +1,8 @@
 {
   "species": "telang",
+  "stage": "flowering",
+  "stage_scale": 1.0,
+  "stage_flowers": true,
   "display": "Clitoria ternatea",
   "common": "Bunga Telang",
   "status": "HERO_B",

@@ -39,11 +39,13 @@ namespace MalaysianGarden
 
             foreach (var plan in layout.plants ?? System.Array.Empty<PlantPlanEntry>())
             {
-                var manifest = LoadManifest(plan.species);
+                var manifest = LoadManifest(plan.species, plan.stage);
                 if (manifest == null) continue;
 
                 var heights = HeightsFor(manifest, layout);
-                var columns = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(plan.count)));
+                var columns = plan.columns > 0
+                    ? plan.columns
+                    : Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(plan.count)));
 
                 for (var i = 0; i < plan.count; i++)
                 {
@@ -63,12 +65,12 @@ namespace MalaysianGarden
             return built;
         }
 
-        static PlantManifest LoadManifest(string species)
+        static PlantManifest LoadManifest(string species, string stage)
         {
-            var asset = Resources.Load<TextAsset>($"Plants/{species}_manifest");
+            var asset = Resources.Load<TextAsset>($"Plants/{species}_{stage}_manifest");
             if (asset != null) return JsonUtility.FromJson<PlantManifest>(asset.text);
 
-            Debug.LogError($"[Garden] missing Resources/Plants/{species}_manifest.json");
+            Debug.LogError($"[Garden] missing Resources/Plants/{species}_{stage}_manifest.json");
             return null;
         }
 
@@ -115,8 +117,8 @@ namespace MalaysianGarden
             foreach (var entry in manifest.lods_list)
             {
                 var resource = entry.kind == "billboard"
-                    ? $"Plants/{manifest.species}/{manifest.species}_Billboard"
-                    : $"Plants/{manifest.species}/{manifest.species}_LOD{entry.lod}";
+                    ? $"Plants/{manifest.species}/{manifest.species}_{manifest.stage}_Billboard"
+                    : $"Plants/{manifest.species}/{manifest.species}_{manifest.stage}_LOD{entry.lod}";
 
                 var prefab = Resources.Load<GameObject>(resource);
                 if (prefab == null)

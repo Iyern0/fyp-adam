@@ -1,5 +1,8 @@
 {
   "species": "hibiscus",
+  "stage": "flowering",
+  "stage_scale": 1.0,
+  "stage_flowers": true,
   "display": "Hibiscus rosa-sinensis",
   "common": "Bunga Raya",
   "status": "HERO_A",

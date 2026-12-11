@@ -19,14 +19,37 @@ namespace MalaysianGarden.EditorTools
         /// <summary>Unity -batchmode -executeMethod MalaysianGarden.EditorTools.GardenCapture.CaptureBatch</summary>
         public static void CaptureBatch()
         {
-            Capture("C:/tmp/garden-view.png", new Vector3(0f, 0f, -8f), 4f);
+            Capture("C:/tmp/garden-view.png", new Vector3(0f, 0f, -12f), 3f);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
         /// <summary>Closer still, for checking one bed: Unity -batchmode -executeMethod …CaptureCloseBatch</summary>
         public static void CaptureCloseBatch()
         {
-            Capture("C:/tmp/garden-close.png", new Vector3(7f, 0f, 8f), -6f, 180f);
+            Capture("C:/tmp/garden-close.png", new Vector3(9.5f, 0f, 6f), -8f, 165f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        /// <summary>One 2 m still per bed, the distance the ticket asks the species to be told apart from.</summary>
+        public static void CaptureBedsBatch()
+        {
+            var layoutFile = "Assets/Garden/layout.json";
+            if (!File.Exists(layoutFile))
+            {
+                Debug.LogError($"[Capture] no layout at {layoutFile}");
+                return;
+            }
+            var layout = JsonUtility.FromJson<GardenLayout>(File.ReadAllText(layoutFile));
+            if (layout == null || layout.beds == null)
+            {
+                Debug.LogError("[Capture] no beds in the layout");
+                return;
+            }
+            foreach (var bed in layout.beds)
+            {
+                var stand = new Vector3(bed.stand[0], 0f, bed.stand[1]);
+                Capture($"C:/tmp/garden-{bed.id}.png", stand + new Vector3(0f, 0f, -2.6f), 4f, 0f);
+            }
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
@@ -68,6 +91,7 @@ namespace MalaysianGarden.EditorTools
             if (rig != null) rig.position = rigPosition;
             camera.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             camera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            camera.fieldOfView = 68f;
 
             var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
             var previous = camera.targetTexture;

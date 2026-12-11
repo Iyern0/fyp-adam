@@ -1,0 +1,162 @@
+{
+  "species": "hibiscus",
+  "stage": "seedling",
+  "stage_scale": 0.38,
+  "stage_flowers": false,
+  "display": "Hibiscus rosa-sinensis",
+  "common": "Bunga Raya",
+  "status": "HERO_A",
+  "unit": "metre",
+  "up_axis": "Y",
+  "source_parts": 11,
+  "source_tris": 214710,
+  "textures_embedded": false,
+  "lods": {
+    "0": {
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD0.fbx",
+      "tris": 15000,
+      "requested_tris": 15000,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.0
+    },
+    "1": {
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD1.fbx",
+      "tris": 11000,
+      "requested_tris": 11000,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.04
+    },
+    "2": {
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD2.fbx",
+      "tris": 2500,
+      "requested_tris": 2500,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.12
+    },
+    "3": {
+      "kind": "billboard",
+      "file": "seedling_hibiscus_Billboard.fbx",
+      "tris": 2,
+      "texture": "seedling_hibiscus_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.492,
+      "height_m": 0.81
+    }
+  },
+  "bounds_m": {
+    "x": [
+      -0.334,
+      0.334
+    ],
+    "y": [
+      -0.334,
+      0.334
+    ],
+    "z": [
+      -0.358,
+      0.815
+    ]
+  },
+  "lods_list": [
+    {
+      "lod": 0,
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD0.fbx",
+      "tris": 15000,
+      "requested_tris": 15000,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.0
+    },
+    {
+      "lod": 1,
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD1.fbx",
+      "tris": 11000,
+      "requested_tris": 11000,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.04
+    },
+    {
+      "lod": 2,
+      "kind": "mesh",
+      "file": "seedling_hibiscus_LOD2.fbx",
+      "tris": 2500,
+      "requested_tris": 2500,
+      "parts": 11,
+      "materials": 7,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stem_Bark"
+      ],
+      "dropped_below_m": 0.12
+    },
+    {
+      "lod": 3,
+      "kind": "billboard",
+      "file": "seedling_hibiscus_Billboard.fbx",
+      "tris": 2,
+      "texture": "seedling_hibiscus_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 0.492,
+      "height_m": 0.81
+    }
+  ]
+}

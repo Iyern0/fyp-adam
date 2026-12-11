@@ -6,7 +6,29 @@
   "module": "../blender/species/telang.py",
   "entry": "build_plant",
   "export_for_maya": false,
-  "lod_tris": { "0": 15000, "1": 4000, "2": 2200, "3": 2 },
-  "lod_drop_m": { "1": 0.03, "2": 0.08 },
-  "notes": "Vine asset: pot + bamboo tripod are part of the model so the prefab stands alone. Flowers are 4.6 cm; LOD2 drops them and the small leaflets, which is why its budget is far below LOD1."
+  "lod_tris": {
+    "0": 15000,
+    "1": 4000,
+    "2": 2200,
+    "3": 2
+  },
+  "lod_drop_m": {
+    "1": 0.03,
+    "2": 0.08
+  },
+  "notes": "Vine asset: pot + bamboo tripod are part of the model so the prefab stands alone. Flowers are 4.6 cm; LOD2 drops them and the small leaflets, which is why its budget is far below LOD1.",
+  "stages": {
+    "seedling": {
+      "scale": 0.4,
+      "flowers": false
+    },
+    "mature": {
+      "scale": 0.75,
+      "flowers": true
+    },
+    "flowering": {
+      "scale": 1.0,
+      "flowers": true
+    }
+  }
 }

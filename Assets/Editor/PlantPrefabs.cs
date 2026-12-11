@@ -15,6 +15,9 @@ namespace MalaysianGarden.EditorTools
         public const string ResourcesRoot = "Assets/Resources/Plants";
         const string GeneratedRoot = "Assets/Generated";
 
+        /// <summary>Every prefab this run wrote, so the prune cannot delete a sibling stage.</summary>
+        static readonly HashSet<string> Written = new HashSet<string>();
+
         [MenuItem("Garden/Rebuild Plant Prefabs")]
         public static void RebuildFromMenu() => RebuildAll();
 
@@ -22,17 +25,22 @@ namespace MalaysianGarden.EditorTools
         public static void RebuildAll()
         {
             var made = 0;
+            Written.Clear();
             foreach (var species in new[] { "hibiscus", "telang", "pandan" })
-                made += RebuildSpecies(species);
+            {
+                foreach (var stage in new[] { "seedling", "mature", "flowering" })
+                    made += RebuildSpecies(species, stage);
+                PruneStale(species);
+            }
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[Prefabs] wrote {made} plant prefabs");
         }
 
-        static int RebuildSpecies(string species)
+        static int RebuildSpecies(string species, string stage)
         {
-            var manifestPath = $"Assets/Plants/{species}/{species}_manifest.json";
+            var manifestPath = $"Assets/Plants/{species}/{species}_{stage}_manifest.json";
             if (!File.Exists(manifestPath))
             {
                 Debug.LogWarning($"[Prefabs] no manifest at {manifestPath}");
@@ -45,9 +53,8 @@ namespace MalaysianGarden.EditorTools
             var written = 0;
             foreach (var entry in manifest.lods_list)
             {
-                var source = entry.kind == "billboard"
-                    ? $"Assets/Plants/{species}/{species}_Billboard.fbx"
-                    : $"Assets/Plants/{species}/{entry.file}";
+                // The manifest names its own file, which is already stage-prefixed.
+                var source = $"Assets/Plants/{species}/{entry.file}";
 
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(source);
                 if (model == null)
@@ -57,10 +64,10 @@ namespace MalaysianGarden.EditorTools
                 }
 
                 var suffix = entry.kind == "billboard" ? "Billboard" : $"LOD{entry.lod}";
-                var tree = GardenBuild.RebuildFromModel(model, null, $"Plant_{species}_{suffix}");
+                var tree = GardenBuild.RebuildFromModel(model, null, $"Plant_{species}_{stage}_{suffix}");
                 if (tree == null) continue;
 
-                BakeMeshes(tree, species, suffix);
+                BakeMeshes(tree, $"{species}_{stage}", suffix);
 
                 if (entry.kind == "billboard")
                 {
@@ -69,14 +76,28 @@ namespace MalaysianGarden.EditorTools
                     tree.AddComponent<BillboardFaceCamera>();
                 }
 
-                var prefabPath = $"{ResourcesRoot}/{species}/{species}_{suffix}.prefab";
+                var prefabPath = $"{ResourcesRoot}/{species}/{species}_{stage}_{suffix}.prefab";
                 Directory.CreateDirectory(Path.GetDirectoryName(prefabPath) ?? ResourcesRoot);
                 PrefabUtility.SaveAsPrefabAsset(tree, prefabPath);
+                Written.Add(prefabPath.Replace('\\', '/'));
                 Object.DestroyImmediate(tree);
                 written++;
             }
 
             return written;
+        }
+
+        /// <summary>Prefabs from before growth stages existed would still ship in the player.</summary>
+        static void PruneStale(string species)
+        {
+            var folder = $"{ResourcesRoot}/{species}";
+            if (!Directory.Exists(folder)) return;
+
+            foreach (var path in Directory.GetFiles(folder, "*.prefab"))
+            {
+                var normalised = path.Replace('\\', '/');
+                if (!Written.Contains(normalised)) AssetDatabase.DeleteAsset(normalised);
+            }
         }
 
         /// <summary>

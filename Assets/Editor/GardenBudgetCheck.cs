@@ -51,21 +51,27 @@ namespace MalaysianGarden.EditorTools
                 ? JsonUtility.FromJson<GardenLayout>(File.ReadAllText(LayoutPath))
                 : null;
 
+            var cached = new Dictionary<string, LodEntry>();
             foreach (var plan in layout?.plants ?? new PlantPlanEntry[0])
             {
-                var manifestPath = $"Assets/Plants/{plan.species}/{plan.species}_manifest.json";
-                if (!File.Exists(manifestPath))
+                var key = $"{plan.species}/{plan.stage}";
+                if (!cached.TryGetValue(key, out var lod0))
                 {
-                    Debug.LogWarning($"[Budget] no manifest for {plan.species}");
-                    continue;
+                    var manifestPath = $"Assets/Plants/{plan.species}/{plan.species}_{plan.stage}_manifest.json";
+                    if (!File.Exists(manifestPath))
+                    {
+                        Debug.LogWarning($"[Budget] no manifest for {key}");
+                        continue;
+                    }
+
+                    var manifest = JsonUtility.FromJson<PlantManifest>(File.ReadAllText(manifestPath));
+                    lod0 = manifest?.lods_list?.FirstOrDefault(l => l.lod == 0);
+                    if (lod0 == null) continue;
+                    cached[key] = lod0;
                 }
 
-                var manifest = JsonUtility.FromJson<PlantManifest>(File.ReadAllText(manifestPath));
-                var lod0 = manifest?.lods_list?.FirstOrDefault(l => l.lod == 0);
-                if (lod0 == null) continue;
-
-                bySpecies.TryGetValue(plan.species, out var row);
-                bySpecies[plan.species] = (
+                bySpecies.TryGetValue(key, out var row);
+                bySpecies[key] = (
                     row.tris + lod0.tris * plan.count,
                     row.draws + Mathf.Max(1, lod0.materials) * plan.count,
                     row.count + plan.count);
@@ -77,7 +83,10 @@ namespace MalaysianGarden.EditorTools
             foreach (var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (!renderer.enabled) continue;
-                var mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
+                // TextMesh renderers have no MeshFilter; Unity's fake null defeats ?. here.
+                var filter = renderer.GetComponent<MeshFilter>();
+                if (filter == null) continue;
+                var mesh = filter.sharedMesh;
                 if (mesh == null) continue;
                 propsTris += mesh.triangles.Length / 3;
                 propsDraws += Mathf.Max(1, mesh.subMeshCount);

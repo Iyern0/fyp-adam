@@ -25,6 +25,7 @@ collapse refuses to degenerate small shells. Dropping parts below a species
 configured size first lowers the floor far enough for a real far LOD.
 """
 
+import bmesh
 import importlib.util
 import json
 import math
@@ -124,6 +125,11 @@ def copy_join(sources, name):
     joined.data.name = name + "_mesh"
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     return joined
+
+
+def world_z(ob, which):
+    zs = [(ob.matrix_world @ v.co).z for v in ob.data.vertices]
+    return (min(zs) if which == 0 else max(zs)) if zs else 0.0
 
 
 def used_material_names(ob):
@@ -286,9 +292,83 @@ def reset_scene():
             bpy.data.meshes.remove(me)
 
 
+
+# ----------------------------------------------------------------- growth stages
+FLOWER_HINTS = (
+    "flower", "bloom", "petal", "calyx", "corolla", "sepal",
+    "stamen", "stigma", "filament", "anther", "wing", "keel", "bud",
+)
+
+
+def looks_like_flower(text):
+    lowered = text.lower()
+    return any(hint in lowered for hint in FLOWER_HINTS)
+
+
+def drop_flower_faces(ob):
+    """Delete the faces that carry a flower material, leaving stem, leaves and soil."""
+    me = ob.data
+    doomed_materials = {
+        index for index, material in enumerate(me.materials)
+        if material is not None and looks_like_flower(material.name)
+    }
+    if not doomed_materials:
+        return 0
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    faces = [f for f in bm.faces if f.material_index in doomed_materials]
+    if faces:
+        bmesh.ops.delete(bm, geom=faces, context="FACES")
+        bm.to_mesh(me)
+        me.update()
+    bm.free()
+    return len(faces)
+
+
+def apply_stage(sources, stage):
+    """
+    One species mesh set, resized for a growth stage: a scale factor, and optionally all
+    flowers removed. Seedlings reuse the mature geometry rather than a second growth
+    model, so the shape is right but the branching is not literally juvenile.
+    """
+    scale = float(stage.get("scale", 1.0))
+    if scale != 1.0:
+        from mathutils import Matrix
+        factor = Matrix.Scale(scale, 4)
+        for ob in sources:
+            # Bake the world-space geometry into the mesh, then drop the parent chain and the
+            # transform. copy_join() re-applies a parented object's inherited matrix, which put
+            # the flower parts back at full size after this step.
+            world = ob.matrix_world.copy()
+            ob.parent = None
+            ob.matrix_world = world
+            ob.data.transform(factor @ world)
+            ob.matrix_world = Matrix.Identity(4)
+        print(f"[plant_build] stage scale {scale:g} baked into {len(sources)} meshes")
+
+    if stage.get("flowers", True):
+        return sources
+
+    kept = []
+    for ob in sources:
+        if looks_like_flower(ob.name):
+            continue
+        drop_flower_faces(ob)
+        if len(ob.data.polygons) == 0:
+            continue
+        kept.append(ob)
+
+    print(f"[plant_build] stage removes flowers: {len(sources)} -> {len(kept)} parts")
+    return kept
+
+
 # ------------------------------------------------------------------------ main
 def main():
-    species_key, out_dir, lod_spec = argv_after_ddash()[:3]
+    args = argv_after_ddash()
+    species_key, out_dir, lod_spec = args[:3]
+    stage_name = args[3] if len(args) > 3 else "flowering"
     reset_scene()
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     cfg_path = os.path.join(repo_root, "tools", "species", species_key + ".json")
@@ -316,6 +396,17 @@ def main():
     if not sources:
         raise SystemExit("species build produced no meshes")
 
+    stages = cfg.get("stages", {})
+    stage = stages.get(stage_name)
+    if stage is None:
+        raise SystemExit(
+            f"unknown stage '{stage_name}' for {species_key}. "
+            f"Known: {', '.join(sorted(stages)) or '(none - add a stages block to the config)'}")
+    sources = apply_stage(sources, stage)
+    print(f"[plant_build] after stage: {len(sources)} parts, z {min(world_z(ob, 0) for ob in sources):+.3f}"
+          f"..{max(world_z(ob, 1) for ob in sources):+.3f}")
+    prefix = "" if stage_name == "flowering" else stage_name + "_"
+
     sizes = {ob.name: diagonal(ob) for ob in sources}
     above_ground = [ob for ob in sources if not is_underground(ob)]
     full_tris = tri_count(sources)
@@ -323,6 +414,9 @@ def main():
 
     manifest = {
         "species": species_key,
+        "stage": stage_name,
+        "stage_scale": float(stage.get("scale", 1.0)),
+        "stage_flowers": bool(stage.get("flowers", True)),
         "display": cfg.get("display"),
         "common": cfg.get("common"),
         "status": cfg.get("status"),
@@ -343,10 +437,10 @@ def main():
     for lod in targets:
         budget = budgets.get(lod, 0)
         if budget <= 2:
-            png = os.path.join(out_dir, f"{species_key}_Billboard.png")
+            png = os.path.join(out_dir, f"{prefix}{species_key}_Billboard.png")
             engine = render_billboard(above_ground, png, size=512)
-            card, info = build_billboard_card(above_ground, png, f"{species_key}_Billboard")
-            fbx = os.path.join(out_dir, f"{species_key}_Billboard.fbx")
+            card, info = build_billboard_card(above_ground, png, f"{species_key}_{stage_name}_Billboard")
+            fbx = os.path.join(out_dir, f"{prefix}{species_key}_Billboard.fbx")
             export_fbx(card, fbx)
             manifest["lods"][str(lod)] = {
                 "kind": "billboard",
@@ -361,9 +455,9 @@ def main():
 
         keep_below = drop_m.get(lod, 0.0)
         kept = [ob for ob in sources if sizes[ob.name] >= keep_below]
-        lod_ob = copy_join(kept, f"{species_key}_LOD{lod}")
+        lod_ob = copy_join(kept, f"{species_key}_{stage_name}_LOD{lod}")
         got = decimate_to(lod_ob, budget)
-        fbx = os.path.join(out_dir, f"{species_key}_LOD{lod}.fbx")
+        fbx = os.path.join(out_dir, f"{prefix}{species_key}_LOD{lod}.fbx")
         export_fbx(lod_ob, fbx)
         manifest["lods"][str(lod)] = {
             "kind": "mesh",
@@ -385,7 +479,7 @@ def main():
         for key in sorted(manifest["lods"], key=int)
     ]
 
-    manifest_path = os.path.join(out_dir, species_key + "_manifest.json")
+    manifest_path = os.path.join(out_dir, f"{species_key}_{stage_name}_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
     print(f"[plant_build] manifest -> {manifest_path}")
@@ -393,7 +487,11 @@ def main():
     # Unity reads manifests through Resources.Load at runtime, so mirror it there.
     res_dir = os.path.join(repo_root, "Assets", "Resources", "Plants")
     os.makedirs(res_dir, exist_ok=True)
-    shutil.copyfile(manifest_path, os.path.join(res_dir, species_key + "_manifest.json"))
+    shutil.copyfile(manifest_path, os.path.join(res_dir, f"{species_key}_{stage_name}_manifest.json"))
+    if stage_name == "flowering":
+        # Every loader before stages existed asks for this name, so keep it.
+        shutil.copyfile(manifest_path, os.path.join(out_dir, species_key + "_manifest.json"))
+        shutil.copyfile(manifest_path, os.path.join(res_dir, species_key + "_manifest.json"))
     print(f"[plant_build] manifest mirrored -> {res_dir}")
 
 

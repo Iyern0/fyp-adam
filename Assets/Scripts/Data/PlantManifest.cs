@@ -32,6 +32,9 @@ namespace MalaysianGarden
     public class PlantManifest
     {
         public string species;
+        public string stage;
+        public float stage_scale;
+        public bool stage_flowers;
         public string display;
         public string common;
         public string status;
