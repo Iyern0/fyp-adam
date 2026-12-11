@@ -119,3 +119,32 @@
 - Publish script kept outside the repo at `C:\tmp\publish-tickets.sh` (bash + heredocs, so it was written as a file rather than an inline command).
 **Artefacts:** GitHub issues `#1`–`#13`, `C:\tmp\publish-tickets.sh`, `WORKLOG.md`.
 **Status:** ✅ confirmed — dependency edges verified by API readback, not by the create calls succeeding.
+
+---
+
+### 2026-12-11 15:26 — Unity toolchain: Hub installed, editor downloaded, license missing
+**What happened:** Owner said "can you do all of them for me? i prefer to run it on my windows first before actually using mobile", so the whole backlog moves to Windows-first and the toolchain install started.
+**Found / changed:**
+- **No Unity on this machine** (no Hub, no Editor). Blender **5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3`) and Maya **2027** (`C:\Program Files\Autodesk\Maya2027`, `mayapy` OK: api 20270300, Python 3.13.9) were both already installed.
+- Unity Hub **4.0.3** installed via `winget install --id Unity.UnityHub -e`. Its CLI is exposed through the Store alias `C:\Users\kiifu\AppData\Local\Microsoft\WindowsApps\unityhub.exe`.
+- **Hub 4 dropped the old headless commands.** `unityhub -- --headless install` now answers: "The native Unity Hub no longer runs these headless commands… replaced by the standalone Unity CLI (`unity install`)". Nothing was installed through Hub.
+- Chosen route instead: direct editor installer. Release API `services.api.unity.com/unity/editor/release/v1/releases?version=6000.0.58f2` → changeset **`92dee566b325`**, installer 4,067,450,880 B. CDN measured at ~6 MB/s (a 20 MB ranged fetch: 1.87 MB/s cold, then faster), full download ~12 min.
+- **No Unity license on the machine** (`C:\ProgramData\Unity` empty, `%LOCALAPPDATA%\Unity\licenses` absent). Batchmode project creation will fail until the owner signs in once — this is the one step that cannot be automated.
+- Windows has no Cardboard runtime, so the Windows build will be a **desktop simulator** (mouse look + WASD) driving the same gaze/teleport code the APK uses.
+**Artefacts:** `C:\tmp\UnitySetup64-6000.0.58f2.exe`, `.gitignore` (Unity + pipeline ignores).
+**Status:** ⚠️ provisional — editor not installed yet, license blocked on owner.
+
+---
+
+### 2026-12-11 15:39 — Plant LOD pipeline built and measured (tickets #4/#5)
+**What happened:** Replaced the one-off hibiscus script with a repeatable species pipeline and produced the first four hibiscus LODs.
+**Found / changed:**
+- `tools/build_plant.py` (host CLI) → `tools/blender/plant_build.py` (in-Blender driver) → `tools/species/<key>.json`. Runs `blender --background --factory-startup --python … -- <key> <out> <lods>`. Real execution: exit 0, `budget check: PASS`.
+- **Measured asset:** 92 parts, **492,140 source tris**, bounds x[-0.88, 0.88] y[-0.88, 0.88] z[-0.941, 2.165] m.
+- **Decimation floor is real:** collapse decimation cannot go below **~10,618 tris** on this asset (asked 5000 → got 10618; asked 1500 → got 10618). Dropping parts by size breaks the floor: dropping <10 cm leaves 40 parts and reaches 2,346 tris; <15 cm → 26 parts, 2,318 tris.
+- Budgets therefore set from measurement, not from the spec's guess: LOD0 **15,000** (92 parts), LOD1 **11,000** (78 parts, drops <4 cm), LOD2 **2,500** (38 parts, drops <12 cm), LOD3 **billboard 2 tris**.
+- Billboard: engine id in Blender 5.3 is `BLENDER_EEVEE`, not `BLENDER_EEVEE_NEXT` (the failure message lists valid values). Render is orthographic, transparent, and excludes Soil/Root parts, otherwise the sprite shows the root ball hanging under the plant.
+- **Texture duplication killed:** `path_mode="COPY"` wrote a `.fbm` copy of all 30 textures per LOD (63 MB for one species). Switching to `path_mode="RELATIVE"` writes `textures\soil_albedo.png` into the FBX and creates no `.fbm` → **20 MB**, and Unity resolves the path relative to the FBX.
+- Maya is **not** in the pipeline yet: Unity imports the FBX directly; `hibiscus_maya_import.py` stays a manual polish step.
+**Artefacts:** `tools/build_plant.py`, `tools/blender/plant_build.py`, `tools/species/hibiscus.json`, `Assets/Plants/hibiscus/` (4 FBX + manifest + 30 textures), commit `d5bceab`.
+**Status:** ✅ confirmed — triangle counts and file list read back from disk and from the manifest, not inferred.
