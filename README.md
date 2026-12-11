@@ -45,6 +45,8 @@ python tools/soak.py --runs 5 --minutes 0.3
 Scene edits only reach the player if `GardenBuild.BuildBatch` runs **before**
 `BuildDesktop.BuildBatch` — the player build does not regenerate the scene.
 
+![The garden entrance: title board, method board, three beds with name boards and cost cards](docs/images/garden-entrance.png)
+
 ## Build the APK
 
 One prerequisite cannot be automated: **the editor needs a licence.**
