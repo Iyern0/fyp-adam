@@ -189,3 +189,13 @@ Result: `level0` **3,752 B** (was 66,520 B), player **exit 0**, no corruption li
 The info card also needed fixing: it was a fixed 1.35 x 0.46 m quad with unwrapped text, so the first player run clipped both paragraphs. It is now measured and fitted around the two text meshes and wraps at 46 columns.
 **Artefacts:** `Assets/Editor/PlantPrefabs.cs`, `Assets/Scripts/Runtime/GardenSpawner.cs`, `Assets/Scripts/Runtime/PlantIdentity.cs`, `Assets/Scripts/Runtime/PlantInfoCard.cs`, `Assets/Editor/GardenBuild.cs` (now lean), `Assets/Editor/GardenCapture.cs`, `Assets/Editor/GardenBudgetCheck.cs`, commits `288f131`, `5c67601`.
 **Status:** ✅ confirmed on Windows — the Android build and a measured phone frame rate are still open (#1, #11).
+
+### 2026-12-11 18:19 — Parallel run; reticle and card polish; Android module installed
+**What happened:** Switched from serial to three parallel subagents (panels #12, runbook #13, species #4) with the rule that only the lead runs Unity/Blender. Closed #11 on measured evidence. Fixed two visual defects found in stills. Installed the Android build module and started the first APK build.
+**Found / changed:**
+- Reticle ring had 0.30 alpha and vanished on pale ground → added a dark annulus band at 1.16× the ring diameter (`Reticle.cs`), ring base alpha 0.45, pulse 0.40–0.80. Verified against foliage/sky/ground crops (`C:/tmp/rc-*.png`).
+- `PlantInfoCard.Layout()` measured `Renderer.bounds` while the card was **inactive** → zero bounds → panel clipped its own text. Now `SetActive(true)` happens first, with a 1.10 × 0.62 fallback; type tightened to 34 columns / 0.024 title / 0.017 body; card sits 0.45 m from the plant. Verified: full title + Malay + English + id fit inside the panel.
+- #11 closed with the 9/9 self-test output and the two real bugs it caught (yaw overwritten by `DesktopRigSimulator`; `PlantIdentity.stage` never assigned).
+- Android: `UnitySetup-Android-Support-for-Editor-6000.0.58f2.exe` **500,359,520 B**, installed silently to `C:\Users\kiifu\Unity\6000.0.58f2` (PlaybackEngines/AndroidPlayer present, no bundled SDK/NDK/JDK). System toolchain reused: SDK `C:\Users\kiifu\AppData\Local\Android\Sdk` (platforms android-35/36/37.0, build-tools 34.0.0/36.0.0, **ndk 28.2.13676358**), JDK `C:\Program Files\Android\Android Studio\jbr` (**Java 25.0.2**, i.e. not Unity's expected 17 — a Gradle version error is the likely failure mode).
+**Artefacts:** `Assets/Editor/AndroidBuild.cs` (new), `Assets/Scripts/Runtime/Reticle.cs`, `Assets/Scripts/Runtime/PlantInfoCard.cs`, `WORKLOG.md`.
+**Status:** ⚠️ provisional — APK build in flight; card distance/type size still unverified in a headset.

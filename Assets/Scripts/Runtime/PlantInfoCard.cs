@@ -14,9 +14,12 @@ namespace MalaysianGarden
     {
         public float dwellSeconds = 0.9f;
         public float maxDistance = 14f;
-        public int wrapColumns = 46;
+        public int wrapColumns = 34;
 
         Camera _camera;
+        BillboardFaceCamera _billboard;
+        bool _worldAnchored;
+        Vector3 _anchor;
         GameObject _card;
         Transform _background;
         TextMesh _title;
@@ -27,6 +30,18 @@ namespace MalaysianGarden
         void Awake()
         {
             _camera = GetComponent<Camera>();
+            Build();
+            Hide();
+        }
+
+        /// <summary>
+        /// Editor captures open the scene without play mode, so Awake never runs and every
+        /// reference here is null. The capture tool calls this before showing a card.
+        /// </summary>
+        public void BuildNow()
+        {
+            if (_card != null) return;
+            if (_camera == null) _camera = GetComponent<Camera>();
             Build();
             Hide();
         }
@@ -49,8 +64,12 @@ namespace MalaysianGarden
             background.GetComponent<MeshRenderer>().sharedMaterial = material;
             _background = background.transform;
 
-            _title = MakeText("Title", 0.030f, new Color(1f, 0.97f, 0.88f));
-            _body = MakeText("Body", 0.022f, new Color(0.93f, 0.95f, 0.90f));
+            _title = MakeText("Title", 0.024f, new Color(1f, 0.97f, 0.88f));
+            _body = MakeText("Body", 0.017f, new Color(0.93f, 0.95f, 0.90f));
+
+            // A world-anchored card must turn to the visitor; a head-locked one is already square on.
+            _billboard = _card.AddComponent<BillboardFaceCamera>();
+            _billboard.enabled = false;
         }
 
         TextMesh MakeText(string name, float characterSize, Color color)
@@ -76,6 +95,8 @@ namespace MalaysianGarden
             PlantIdentity plant = null;
             if (Physics.Raycast(ray, out var hit, maxDistance))
                 plant = hit.collider.GetComponentInParent<PlantIdentity>();
+            else
+                hit = default;
 
             if (plant == null)
             {
@@ -92,16 +113,87 @@ namespace MalaysianGarden
             }
 
             _dwell += Time.deltaTime;
-            if (_dwell >= dwellSeconds) Show(plant.species, plant.commonName);
+            if (_dwell >= dwellSeconds) ShowAt(plant.species, plant.commonName, plant.stage, hit.point);
+
+            // A card left hanging behind the visitor, or one they walked away from, is noise.
+            if (_worldAnchored && IsVisible)
+            {
+                var toCard = _card.transform.position - _camera.transform.position;
+                var lookingAway = Vector3.Dot(_camera.transform.forward, toCard.normalized) < 0.25f;
+                if (lookingAway || toCard.magnitude > maxDistance * 0.5f) Hide();
+            }
         }
+
+        /// <summary>
+        /// Open the card in the world beside the plant the visitor looked at, not glued to their
+        /// face: turn your head and it stays where the plant is, which is what makes it read as
+        /// a label on that plant rather than as a HUD.
+        /// </summary>
+        public void ShowAt(string species, string commonName, string stage, Vector3 worldPoint)
+        {
+            _anchor = worldPoint;
+            _worldAnchored = true;
+            Show(species, commonName, stage);
+            PlaceInWorld();
+        }
+
+        void PlaceInWorld()
+        {
+            if (!_worldAnchored || _card == null) return;
+
+            _card.transform.SetParent(null, true);
+            var toVisitor = _camera.transform.position - _anchor;
+            toVisitor.y = 0f;
+            if (toVisitor.sqrMagnitude < 0.01f) toVisitor = Vector3.back;
+            var spot = _anchor + toVisitor.normalized * 0.45f;
+            spot.y = 1.45f;                       // eye height, always, however tall the plant is
+            _card.transform.position = spot;
+            // Face away from the visitor so the card quad's front, and its text, faces them.
+            _card.transform.rotation = Quaternion.LookRotation(spot - _camera.transform.position, Vector3.up);
+            _billboard.enabled = true;
+        }
+
+        void Unanchor()
+        {
+            if (!_worldAnchored) return;
+            _worldAnchored = false;
+            if (_billboard != null) _billboard.enabled = false;
+            if (_card != null)
+            {
+                _card.transform.SetParent(transform, false);
+                _card.transform.localPosition = new Vector3(0f, -0.26f, 1.10f);
+                _card.transform.localRotation = Quaternion.identity;
+            }
+        }
+
+        public bool IsVisible => _card != null && _card.activeSelf;
+
+        public string LastSpecies { get; private set; }
+        public string LastStage { get; private set; }
 
         public void Show(string species, string commonName)
         {
+            LastSpecies = species;
             var info = PlantLibrary.Info(species);
             _title.text = info == null ? commonName : $"{info.name_my}  -  {info.name_en}";
             _body.text = Wrap(info?.about_my ?? "", info?.about_en ?? "", species);
-            Layout();
+
+            // Measure while the card is visible: renderer bounds of an inactive object are zero,
+            // which is exactly how a panel ends up far too small for its own text.
             _card.SetActive(true);
+            Layout();
+        }
+
+        public void Show(string species, string commonName, string stage)
+        {
+            LastStage = stage;
+            Show(species, commonName);
+        }
+
+        public void Hide()
+        {
+            if (_card != null) _card.SetActive(false);
+            Unanchor();
         }
 
         /// <summary>Used by the editor capture tool to render the card for review.</summary>
@@ -115,6 +207,15 @@ namespace MalaysianGarden
         {
             var titleBounds = _title.GetComponent<Renderer>().bounds.size;
             var bodyBounds = _body.GetComponent<Renderer>().bounds.size;
+            if (titleBounds.sqrMagnitude < 1e-6f || bodyBounds.sqrMagnitude < 1e-6f)
+            {
+                // Nothing measured - fall back to a size that fits the worst paragraph rather
+                // than to the minimum, so the fallback is readable instead of clipped.
+                _background.localScale = new Vector3(1.10f, 0.62f, 1f);
+                _title.transform.localPosition = new Vector3(0f, 0.24f, 0.01f);
+                _body.transform.localPosition = new Vector3(0f, 0.13f, 0.01f);
+                return;
+            }
 
             const float padX = 0.06f;
             const float padY = 0.04f;
@@ -157,9 +258,5 @@ namespace MalaysianGarden
             return string.Join("\n", lines);
         }
 
-        void Hide()
-        {
-            if (_card != null) _card.SetActive(false);
-        }
     }
 }
