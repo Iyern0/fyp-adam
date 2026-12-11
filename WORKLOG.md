@@ -148,3 +148,16 @@
 - Maya is **not** in the pipeline yet: Unity imports the FBX directly; `hibiscus_maya_import.py` stays a manual polish step.
 **Artefacts:** `tools/build_plant.py`, `tools/blender/plant_build.py`, `tools/species/hibiscus.json`, `Assets/Plants/hibiscus/` (4 FBX + manifest + 30 textures), commit `d5bceab`.
 **Status:** ✅ confirmed — triangle counts and file list read back from disk and from the manifest, not inferred.
+
+### 2026-12-11 15:57 — Bunga Telang + Pandan generators, budget gate failing then passing
+**What happened:** Wrote the two remaining hero plants on a new shared mesh library, then built the host-side budget gate and discovered the first gate run was counting the wrong thing.
+**Found / changed:**
+- `tools/blender/plantlib.py`: `tube`, `blade` (V-fold + droop + twist), `paddle`, `helix`.
+- Telang: 9,410 tris LOD0 → 4,000 → 2,200 → 2 (billboard); 8/8/6 materials; pot + bamboo tripod inside the asset.
+- Pandan: 4,422 tris LOD0 → 4,422 (5,000 budget not binding) → 1,799 → 2; 5 materials.
+- **Bug:** the billboard camera framed Blender's startup Cube as a 2 m grey slab across the sprite (the piece I had earlier blamed on the root ball). `reset_scene()` now removes startup objects; billboards also add two suns + a grey world because the startup lamp went with it.
+- **Bug:** LOD1 of telang was byte-identical to LOD0 (budget 6,000 > source 5,714). Lowered LOD1 to 4,000 so the chain actually steps.
+- **Gate:** counted 92 source parts as draw calls → `552 draws` → FAIL. Wrong: the LOD is exported as ONE joined mesh, so distinct **materials** decide draw calls. Manifest now records `materials` per LOD; gate re-run: worst case **181,270 tris / 168 draw calls** (limits 1.5M / 500) → PASS. Typical LOD mix: 116,356 tris / 143 draws.
+- Unity editor 6000.0.58f2 installer verified as a valid Unity-signed PE (`Get-AuthenticodeSignature` → `Valid`); the API's `downloadSize` is 256 B short of the real file, so an exact-size check flagged a good download as corrupt. Installed into a user-writable path (`C:\Users\kiifu\Unity\6000.0.58f2`) because `Program Files` needs UAC and approvals are disabled in this session.
+**Artefacts:** `tools/blender/plantlib.py`, `tools/blender/species/{telang,pandan}.py`, `tools/species/{telang,pandan}.json`, `tools/garden_budget.py`, `Assets/Garden/layout.json`, `Assets/Plants/{telang,pandan}/*`; commits `5f44d65`, `b330c33`; comments on issues #7, #8, #9.
+**Status:** ✅ confirmed (budgets and build numbers re-measured; billboards inspected as images)
