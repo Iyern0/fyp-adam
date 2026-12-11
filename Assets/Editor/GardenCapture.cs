@@ -30,6 +30,25 @@ namespace MalaysianGarden.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        /// <summary>Reticle legibility: same reticle against sky, path and foliage.</summary>
+        public static void CaptureReticleBatch()
+        {
+            Capture("C:/tmp/reticle-sky.png", new Vector3(0f, 0f, -6f), -22f, 0f);
+            Capture("C:/tmp/reticle-path.png", new Vector3(0f, 0f, -6f), 18f, 0f);
+            Capture("C:/tmp/reticle-foliage.png", new Vector3(0f, 0f, -4.2f), 6f, 0f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        /// <summary>A still with the plant card open, so the card can be reviewed without a headset.</summary>
+        public static void CaptureCardBatch()
+        {
+            var layoutFile = "Assets/Garden/layout.json";
+            var layout = JsonUtility.FromJson<GardenLayout>(File.ReadAllText(layoutFile));
+            var bed = layout.beds[0];
+            Capture("C:/tmp/card-hibiscus.png", new Vector3(bed.stand[0], 0f, bed.stand[1]), 2f, 0f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
         /// <summary>One 2 m still per bed, the distance the ticket asks the species to be told apart from.</summary>
         public static void CaptureBedsBatch()
         {
@@ -86,6 +105,10 @@ namespace MalaysianGarden.EditorTools
                 return;
             }
 
+            // Edit mode never runs Awake, so the reticle must be built on demand or it is absent.
+            var reticle = Object.FindFirstObjectByType<Reticle>();
+            if (reticle != null) reticle.BuildNow();
+
             // Stand where a visitor would start: on the path, looking across the beds.
             var rig = camera.transform.parent;
             if (rig != null) rig.position = rigPosition;
@@ -97,6 +120,21 @@ namespace MalaysianGarden.EditorTools
             var previous = camera.targetTexture;
             camera.targetTexture = target;
             camera.Render();
+
+            var card = rig == null ? null : rig.GetComponentInChildren<PlantInfoCard>();
+            if (card != null) card.BuildNow();
+            var reticleHit = Physics.Raycast(camera.transform.position, camera.transform.forward,
+                out var plantHit, 14f) && plantHit.collider.GetComponentInParent<PlantIdentity>() != null;
+            if (card != null && reticleHit)
+            {
+                var identity = plantHit.collider.GetComponentInParent<PlantIdentity>();
+                card.ShowAt(identity.species, identity.commonName, identity.stage, plantHit.point);
+                camera.Render();
+            }
+            else if (card != null)
+            {
+                Debug.Log("[Capture] no plant under the reticle, card left closed");
+            }
 
             RenderTexture.active = target;
             var texture = new Texture2D(1600, 900, TextureFormat.RGB24, false);

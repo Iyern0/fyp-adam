@@ -297,13 +297,22 @@ namespace MalaysianGarden.EditorTools
             var teleport = eye.AddComponent<GazeTeleport>();
             teleport.rigRoot = rig.transform;
 
-            eye.AddComponent<PlantInfoCard>();
+            var card = eye.AddComponent<PlantInfoCard>();
             eye.AddComponent<Reticle>();
+
+            var turn = eye.AddComponent<ComfortTurn>();
+            turn.rigRoot = rig.transform;
+
+            var button = eye.AddComponent<ViewerButton>();
+            button.rigRoot = rig.transform;
+            button.card = card;
+            button.teleport = teleport;
 
             var simulator = rig.AddComponent<DesktopRigSimulator>();
             simulator.view = camera;
 
             rig.AddComponent<StartupScreenshot>();
+            rig.AddComponent<ComfortSelfTest>();
         }
     }
 }

@@ -72,7 +72,7 @@ namespace MalaysianGarden
                     _dwell += Time.deltaTime;
                     if (_dwell >= dwellSeconds)
                     {
-                        Teleport(_target);
+                        TeleportTo(_target);
                         _dwell = 0f;
                     }
                 }
@@ -81,7 +81,7 @@ namespace MalaysianGarden
             if (!_locked) _dwell = 0f;
         }
 
-        void Teleport(Vector3 point)
+        public void TeleportTo(Vector3 point)
         {
             if (rigRoot == null) return;
             var position = rigRoot.position;

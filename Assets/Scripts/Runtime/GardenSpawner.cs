@@ -108,6 +108,7 @@ namespace MalaysianGarden
 
             var identity = root.AddComponent<PlantIdentity>();
             identity.species = manifest.species;
+            identity.stage = manifest.stage;
             identity.commonName = manifest.common;
 
             var lods = new List<LOD>();

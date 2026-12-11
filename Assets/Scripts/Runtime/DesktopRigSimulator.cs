@@ -21,16 +21,26 @@ namespace MalaysianGarden
 
         void Awake()
         {
+            // A headset pose drives the camera; moving it from here as well would fight it.
+            if (XrDetection.HeadsetActive)
+            {
+                Debug.Log("[Input] desktop simulator disabled, headset is active");
+                enabled = false;
+                return;
+            }
+
             if (view == null) view = GetComponentInChildren<Camera>();
             _yaw = transform.eulerAngles.y;
-            if (view != null) _pitch = view.transform.localEulerAngles.x;
+            if (view != null) _pitch = Mathf.DeltaAngle(0f, view.transform.localEulerAngles.x);
         }
 
         void Update()
         {
             if (XRSettings.isDeviceActive) return;
 
-            _yaw += Input.GetAxis("Mouse X") * lookSensitivity;
+            // Follow the rig's current facing instead of owning it, otherwise this line would
+            // silently undo a snap turn (or a recentre) on the next frame.
+            _yaw = transform.eulerAngles.y + Input.GetAxis("Mouse X") * lookSensitivity;
             _pitch = Mathf.Clamp(_pitch - Input.GetAxis("Mouse Y") * lookSensitivity, -80f, 80f);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
             if (view != null) view.transform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
