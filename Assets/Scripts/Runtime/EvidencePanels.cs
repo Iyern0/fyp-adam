@@ -104,7 +104,9 @@ namespace MalaysianGarden
         {
             // Above the walkway, 2.8 m ahead of the spawn: read on the first look without
             // blocking any bed behind it.
-            var panel = CreatePanel("EvidenceTitle", new Vector3(0f, 2.55f, -1.2f), 0.040f, 0.024f);
+            // Hangs just inside the entrance and above the bed row, so it is the first thing read and
+            // stops occluding the plants; sizes are world metres, not font points.
+            var panel = CreatePanel("EvidenceTitle", new Vector3(0f, 2.00f, -5.4f), 0.090f, 0.050f);
 
             var body = new StringBuilder();
             if (!string.IsNullOrEmpty(_document.subtitle)) body.Append(_document.subtitle).Append("\n\n");
