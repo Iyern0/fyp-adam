@@ -1,0 +1,60 @@
+{
+  "species": "hibiscus",
+  "display": "Hibiscus rosa-sinensis",
+  "common": "Bunga Raya",
+  "status": "HERO_A",
+  "unit": "metre",
+  "up_axis": "Y",
+  "source_parts": 92,
+  "source_tris": 492140,
+  "textures_embedded": false,
+  "lods": {
+    "0": {
+      "kind": "mesh",
+      "file": "hibiscus_LOD0.fbx",
+      "tris": 15000,
+      "requested_tris": 15000,
+      "parts": 92,
+      "dropped_below_m": 0.0
+    },
+    "1": {
+      "kind": "mesh",
+      "file": "hibiscus_LOD1.fbx",
+      "tris": 11000,
+      "requested_tris": 11000,
+      "parts": 78,
+      "dropped_below_m": 0.04
+    },
+    "2": {
+      "kind": "mesh",
+      "file": "hibiscus_LOD2.fbx",
+      "tris": 2500,
+      "requested_tris": 2500,
+      "parts": 38,
+      "dropped_below_m": 0.12
+    },
+    "3": {
+      "kind": "billboard",
+      "file": "hibiscus_Billboard.fbx",
+      "tris": 2,
+      "texture": "hibiscus_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 1.309,
+      "height_m": 2.151
+    }
+  },
+  "bounds_m": {
+    "x": [
+      -0.88,
+      0.88
+    ],
+    "y": [
+      -0.88,
+      0.88
+    ],
+    "z": [
+      -0.941,
+      2.165
+    ]
+  }
+}
