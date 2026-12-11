@@ -1,3 +1,9 @@
+### 2026-12-11 17:53 — Growth stages, three beds, label posts; scale bug root-caused
+**What happened:** Built nine stage assets (three species x seedling/mature/flowering) and a layout v2 with three planted beds, label posts and landing rings; closing ticket #10.
+**Found / changed:** Making juveniles small exposed a real bug: 70 of 92 hibiscus parts are parented to Flower_*_GRP empties and copy_join() re-applied the parent matrix, so the stage scale was lost (seedling 0.815 m, mature still 2.135 m). apply_stage() now unparents, keeps the world matrix, bakes factor @ world into the mesh and resets the object matrix. Stage bounds after the fix: hibiscus 0.815 / 1.544 / 2.165 m, telang 0.832 / 1.56 / 2.08 m, pandan 0.383 / 0.664 / 0.851 m. Seedling hibiscus drops 92 -> 11 parts. 34 plants from nine rows; 36 prefabs. Labels are single-sided on purpose (a TextMesh seen from behind reads mirrored); rings are 48-segment annulus meshes. Budget gate PASS: **302,580 tris / 261 draws** against 1,500,000 / 500.
+**Artefacts:** tools/blender/plant_build.py, tools/build_plant.py, tools/species/*.json, Assets/Garden/layout.json, Assets/Scripts/Data/ (GardenLayout.cs, PlantManifest.cs), Assets/Scripts/Runtime/ (GardenSpawner.cs, PlantIdentity.cs), Assets/Editor/ (GardenBuild.cs, GardenCapture.cs, GardenBudgetCheck.cs, PlantPrefabs.cs); commit be72db2.
+**Status:** confirmed - build, captures and gate all ran as commands; the four stills in C:/tmp/ show all three species and three stages.
+
 # WORKLOG — Hibiscus 3D Model (`fyp adam`)
 
 ## Plan
