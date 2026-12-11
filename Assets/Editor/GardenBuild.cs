@@ -192,10 +192,14 @@ namespace MalaysianGarden.EditorTools
         /// <summary>Board at eye height in front of the bed, readable from any side.</summary>
         static void CreateLabelPost(BedPlan bed)
         {
+            // Stand the sign beside the bed on its outer side, facing the walkway. Putting it on the
+            // entrance edge put a 1.5 m board exactly where the visitor spawns, so the bed's own
+            // label filled the opening view instead of the plants.
+            var side = bed.center[0] < 0f ? -1f : 1f;
             var postAt = new Vector3(
-                bed.center[0] - bed.size[0] * 0.5f + 0.45f,
+                bed.center[0] + side * (bed.size[0] * 0.5f + 0.40f),
                 0f,
-                bed.center[1] - bed.size[1] * 0.5f - 0.35f);
+                bed.center[1]);
 
             var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             post.name = $"LabelPost_{bed.id}";
@@ -211,13 +215,13 @@ namespace MalaysianGarden.EditorTools
             var board = GameObject.CreatePrimitive(PrimitiveType.Quad);
             board.name = $"LabelBoard_{bed.id}";
             board.transform.position = postAt + new Vector3(0f, 1.16f, 0f);
-            board.transform.rotation = Quaternion.Euler(0f, 180f, 0f);   // Quad's front faces +Z by default
-            board.transform.localScale = new Vector3(1.5f, 0.46f, 1f);
+            board.transform.rotation = Quaternion.Euler(0f, side * 90f, 0f);   // face the walkway
+            board.transform.localScale = new Vector3(1.35f, 0.42f, 1f);
             board.GetComponent<MeshRenderer>().sharedMaterial = paper;
 
             var text = new GameObject($"LabelText_{bed.id}");
             text.transform.position = board.transform.position + new Vector3(0f, 0f, -0.012f);
-            text.transform.rotation = Quaternion.Euler(0f, 0f, 0f);        // glyphs face -Z, the path
+            text.transform.rotation = Quaternion.Euler(0f, -side * 90f, 0f);   // glyphs face -Z by default
             var mesh = text.AddComponent<TextMesh>();
             mesh.text = $"<b>{bed.label_my}</b>\n<size=30><i>{bed.label_en}</i></size>\n" +
                         "<size=22>3 stages: seedling / mature / flowering</size>";
@@ -282,7 +286,9 @@ namespace MalaysianGarden.EditorTools
         static void CreateRig()
         {
             var rig = new GameObject("VisitorRig");
-            rig.transform.position = new Vector3(0f, 0f, -4f);
+            // Stand the visitor well back from the bed row: the telang bed's front row is 2 m tall
+            // and at 3 m it filled the whole opening view.
+            rig.transform.position = new Vector3(0f, 0f, -7.5f);
 
             var eye = new GameObject("Main Camera");
             eye.tag = "MainCamera";

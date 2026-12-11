@@ -112,10 +112,13 @@ namespace MalaysianGarden.EditorTools
                 return;
             }
 
-            // 0 = old input manager, 1 = new Input System, 2 = both.
-            handler.intValue = 1;
+            // 0 = old input manager, 1 = new Input System, 2 = both. Google's quickstart says
+            // "new only", but the garden's own scripts read UnityEngine.Input (gaze fallback,
+            // keyboard, -shot parsing) and throw under "new only"; "both" keeps Cardboard's XR
+            // input working and leaves those calls valid.
+            handler.intValue = 2;
             settings.ApplyModifiedProperties();
-            Debug.Log("[Cardboard] Active Input Handling = Input System (New)");
+            Debug.Log("[Cardboard] Active Input Handling = Both (Cardboard needs the new system, the garden uses legacy Input)");
         }
 
         static void EnsureInteractiveLayer()
