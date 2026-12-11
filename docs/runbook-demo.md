@@ -205,3 +205,24 @@ Say these before a marker finds them.
 | Nothing teleports | Ring gaze under 1.1 s, or you are looking at a plant | Look at the white ring on the ground and hold |
 | The view jumps when you turn | You are pressing arrows faster than the 0.18 s cooldown | One press, then a short pause |
 | `-selftest` exits nonzero | One of the nine checks failed; the console names it | Read the `[SelfTest] FAIL` line; do not demo the automated claim until it passes |
+
+## One-time: activate a Unity licence (otherwise Android cannot build)
+
+The editor ships the Android module's files whether or not it is licensed. Without a licence the
+entitlement `com.unity.editor.platforms.android` is denied (`%LOCALAPPDATA%/Unity/Unity.Entitlements.Audit.log`
+shows `granted: False`), `BuildPipeline.IsBuildTargetSupported(Android)` stays `false`, and a build
+fails with the unhelpful `Error building player because build target was unsupported`.
+
+Preferred: open Unity Hub → Preferences → Licenses → **Add → Get a free personal licence**, sign in,
+then rerun `Garden ▸ Configure Cardboard`. One licence covers every editor version on the machine.
+
+If the machine must not sign in, use the manual activation file:
+
+```bash
+Unity.exe -batchmode -createManualActivationFile -logFile -     # writes Unity_v6000.0.58f2.alf
+# upload the .alf at license.unity3d.com, download the .ulf, then
+Unity.exe -batchmode -manualLicenseFile <file>.ulf -quit
+```
+
+Verify before building: the Configure menu item now stops with an explicit licence message instead of
+letting the build fail later.
