@@ -281,8 +281,30 @@ namespace MalaysianGarden.EditorTools
         public static void BuildApk()
         {
             Configure();
+            BuildTo("Builds/Android/garden.apk");
+        }
 
-            var output = "Builds/Android/garden.apk";
+        /// <summary>Grades the garden scene itself — the sample scene is only a toolchain probe.</summary>
+        [MenuItem("Garden/Build Android APK (garden scene)")]
+        public static void BuildApkGarden()
+        {
+            Configure();
+
+            const string scenePath = "Assets/Scenes/Garden.unity";
+            if (!File.Exists(scenePath))
+            {
+                Debug.LogError($"[Apk] no scene at {scenePath} - run Garden/Build Garden Scene first");
+                EditorApplication.Exit(1);
+                return;
+            }
+
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
+            Debug.Log($"[Apk] garden scene: {scenePath}");
+            BuildTo("Builds/Android/garden.apk");
+        }
+
+        static void BuildTo(string output)
+        {
             Directory.CreateDirectory("Builds/Android");
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

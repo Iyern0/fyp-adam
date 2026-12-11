@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Samples/Google Cardboard/7fb2c0e438d2/hellocardboard-unity/Scenes/HelloCardboard.unity
-    guid: 03c48c5e809944fa4afcae9973709f26
+    path: Assets/Scenes/Garden.unity
+    guid: 9f9de7648cd27e248889dd12c9460a77
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 5965f22f817af654da162d5fccfff55e, type: 2}
   m_UseUCBPForAssetBundles: 0
