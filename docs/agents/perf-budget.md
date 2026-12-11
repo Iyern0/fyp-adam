@@ -134,7 +134,7 @@ These are open, and the runbook and any marker question should treat them as suc
 Editor, budget gate (this is the one number that can be reproduced without a
 headset):
 
-1. Open the project in Unity 6000.5.3f1.
+1. Open the project in Unity 6000.0.58f2 (the version this project was built with).
 2. Menu `Garden > Check Budget` (Ctrl+Shift+B).
 3. Read the `[Budget] worst case` line in the console; the same line is appended
    to the transcript. In CI, `-batchmode -executeMethod
@@ -147,6 +147,19 @@ Player, build size and time:
 2. Read the `[Build] Succeeded ... size=... time=...` line in the editor console.
 3. `du -sb Builds/Windows` for the exact byte count.
 
-Frame rate and thermals: not currently measurable from this repository. That
-needs a device build and a profiler capture, or `tools/soak.py` plus a frame-time
-counter in the build.
+Frame time on the desktop build (measured, not inferred):
+
+1. `Builds/Windows/Garden.exe -perf 8` — samples 8 s after a 2 s warmup, counts
+   frames over 250 ms as hitches instead of averaging them in, prints one
+   `[Perf] scope=desktop-dx11 …` line and quits.
+2. Run on 2026-12-11 on the RTX 3050 desktop: `frames=1462 hitches=1
+   mean=5.07ms p50=5.00ms p95=5.01ms p99=5.01ms best=4.99ms worst=104.98ms
+   fps_mean=197.3 fps_p50=200.0`.
+3. Read that as a ceiling check, never as a Quest number: 5.07 ms is 36 % of the
+   13.9 ms budget at 72 FPS, but this GPU is far beyond a phone and the desktop
+   render path is not the mobile one. It proves the C# per-frame work (spawner,
+   reticle, cards, teleport) is not the bottleneck; fill rate and overdraw on a
+   mobile GPU remain unmeasured until the APK exists.
+
+Frame rate and thermals on the headset: still not measurable from this
+repository. That needs the device build and a profiler capture.
