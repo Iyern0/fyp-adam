@@ -157,7 +157,7 @@ Total: **6–8 weeks** at a steady pace, which is the "as fast as we can" plan w
 
 ## 9. Open questions
 
-1. **Which Android phone?** Model and year decide whether 60 FPS is realistic; a 2019 mid-range phone may need the budget cut to 150k tris.
+1. ~~Which Android phone?~~ **Answered 2026-12-11:** a mid-range phone from the last two years. The Section 5.7 budget stands as written — reopen it only if the actual model turns out weaker than a Snapdragon 7-series class GPU.
 2. **Which viewer?** Some cheap viewers have fixed IPD and no button; the QR scan covers optics, not a missing button — the fallback is dwell-only.
 3. **Hard deadline?** The plan assumes 6–8 weeks; if it is shorter, M3 drops to two species.
 4. **Malay audio narration** — wanted or not? Currently stretch.
