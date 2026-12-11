@@ -15,6 +15,22 @@
       "tris": 15000,
       "requested_tris": 15000,
       "parts": 92,
+      "materials": 13,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark",
+        "M_Hibiscus_Stigma"
+      ],
       "dropped_below_m": 0.0
     },
     "1": {
@@ -23,6 +39,21 @@
       "tris": 11000,
       "requested_tris": 11000,
       "parts": 78,
+      "materials": 12,
+      "material_names": [
+        "M_Hibiscus_Anther",
+        "M_Hibiscus_Calyx",
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Filament",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark"
+      ],
       "dropped_below_m": 0.04
     },
     "2": {
@@ -31,6 +62,18 @@
       "tris": 2500,
       "requested_tris": 2500,
       "parts": 38,
+      "materials": 9,
+      "material_names": [
+        "M_Hibiscus_Dry_Leaf",
+        "M_Hibiscus_Leaf_Mature",
+        "M_Hibiscus_Leaf_Young",
+        "M_Hibiscus_Pebble",
+        "M_Hibiscus_Petal",
+        "M_Hibiscus_Root",
+        "M_Hibiscus_Soil",
+        "M_Hibiscus_Stamen",
+        "M_Hibiscus_Stem_Bark"
+      ],
       "dropped_below_m": 0.12
     },
     "3": {

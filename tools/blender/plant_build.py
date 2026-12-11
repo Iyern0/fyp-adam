@@ -125,6 +125,21 @@ def copy_join(sources, name):
     return joined
 
 
+def used_material_names(ob):
+    """Distinct material names an object actually paints with.
+
+    This - not the part count - is what decides draw calls in Unity: the LOD is
+    exported as one joined mesh, so each distinct material becomes one submesh.
+    """
+    names = set()
+    slots = ob.data.materials
+    for poly in ob.data.polygons:
+        idx = poly.material_index
+        if idx < len(slots) and slots[idx] is not None:
+            names.add(slots[idx].name)
+    return sorted(names)
+
+
 def decimate_to(ob, target_tris):
     current = tri_count([ob])
     if current <= target_tris:
@@ -355,9 +370,12 @@ def main():
             "tris": got,
             "requested_tris": budget,
             "parts": len(kept),
+            "materials": len(used_material_names(lod_ob)),
+            "material_names": used_material_names(lod_ob),
             "dropped_below_m": keep_below,
         }
-        print(f"[plant_build] LOD{lod} {len(kept)} parts, {got} tris (asked {budget}) -> {fbx}")
+        print(f"[plant_build] LOD{lod} {len(kept)} parts -> 1 mesh, {got} tris, "
+              f"{len(used_material_names(lod_ob))} materials (asked {budget}) -> {fbx}")
         bpy.data.objects.remove(lod_ob, do_unlink=True)
 
     manifest_path = os.path.join(out_dir, species_key + "_manifest.json")

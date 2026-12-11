@@ -15,6 +15,17 @@
       "tris": 9410,
       "requested_tris": 15000,
       "parts": 5,
+      "materials": 8,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Flower",
+        "M_Telang_Keel",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem",
+        "M_Telang_Wing"
+      ],
       "dropped_below_m": 0.0
     },
     "1": {
@@ -23,6 +34,17 @@
       "tris": 4000,
       "requested_tris": 4000,
       "parts": 5,
+      "materials": 8,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Flower",
+        "M_Telang_Keel",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem",
+        "M_Telang_Wing"
+      ],
       "dropped_below_m": 0.03
     },
     "2": {
@@ -31,6 +53,15 @@
       "tris": 2200,
       "requested_tris": 2200,
       "parts": 5,
+      "materials": 6,
+      "material_names": [
+        "M_Telang_Bamboo",
+        "M_Telang_Flower",
+        "M_Telang_Leaf",
+        "M_Telang_Pot",
+        "M_Telang_Soil",
+        "M_Telang_Stem"
+      ],
       "dropped_below_m": 0.08
     },
     "3": {

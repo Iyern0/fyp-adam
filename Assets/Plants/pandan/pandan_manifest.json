@@ -15,6 +15,14 @@
       "tris": 4422,
       "requested_tris": 15000,
       "parts": 3,
+      "materials": 5,
+      "material_names": [
+        "M_Pandan_Leaf",
+        "M_Pandan_LeafBase",
+        "M_Pandan_Pot",
+        "M_Pandan_Soil",
+        "M_Pandan_Stem"
+      ],
       "dropped_below_m": 0.0
     },
     "1": {
@@ -23,6 +31,14 @@
       "tris": 4422,
       "requested_tris": 5000,
       "parts": 3,
+      "materials": 5,
+      "material_names": [
+        "M_Pandan_Leaf",
+        "M_Pandan_LeafBase",
+        "M_Pandan_Pot",
+        "M_Pandan_Soil",
+        "M_Pandan_Stem"
+      ],
       "dropped_below_m": 0.03
     },
     "2": {
@@ -31,6 +47,14 @@
       "tris": 1799,
       "requested_tris": 1800,
       "parts": 3,
+      "materials": 5,
+      "material_names": [
+        "M_Pandan_Leaf",
+        "M_Pandan_LeafBase",
+        "M_Pandan_Pot",
+        "M_Pandan_Soil",
+        "M_Pandan_Stem"
+      ],
       "dropped_below_m": 0.1
     },
     "3": {

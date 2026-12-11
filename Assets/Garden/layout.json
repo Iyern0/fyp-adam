@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "budget": { "max_tris": 1500000, "max_draw_calls": 500 },
+  "lod_distance_m": { "lod0": 8, "lod1": 20, "lod2": 35 },
+  "notes": "Planting plan for the Malaysian garden. Worst case is every instance at LOD0; typical mix is what the LOD switch distances actually leave on screen when the visitor stands in the middle of the bed.",
+  "plants": [
+    { "species": "hibiscus", "count": 6, "lod_mix": { "0": 0.33, "1": 0.33, "2": 0.22, "3": 0.12 } },
+    { "species": "telang", "count": 5, "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 } },
+    { "species": "pandan", "count": 10, "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 } }
+  ]
+}
