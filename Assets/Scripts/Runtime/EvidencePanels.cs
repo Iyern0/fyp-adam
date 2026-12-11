@@ -46,7 +46,7 @@ namespace MalaysianGarden
         const float MaxPanelWidth = 1.15f;   // hard cap: under 1.2 m
         const float EntranceHeight = 1.5f;   // eye height, metres
         const float BedPanelHeight = 1.45f;
-        const float LabelBoardWidth = 1.5f;  // GardenBuild.CreateLabelPost quad width
+        const float LabelBoardWidth = 1.10f; // GardenBuild.CreateLabelPost quad width
         const float BoardGap = 0.12f;
 
         static readonly string[] GrowthStages = { "seedling", "mature", "flowering" };
@@ -106,7 +106,7 @@ namespace MalaysianGarden
             // blocking any bed behind it.
             // Hangs just inside the entrance and above the bed row, so it is the first thing read and
             // stops occluding the plants; sizes are world metres, not font points.
-            var panel = CreatePanel("EvidenceTitle", new Vector3(0f, 2.00f, -5.4f), 0.090f, 0.050f);
+            var panel = CreatePanel("EvidenceTitle", new Vector3(0f, 2.05f, -4.9f), 0.090f, 0.055f);
 
             var body = new StringBuilder();
             if (!string.IsNullOrEmpty(_document.subtitle)) body.Append(_document.subtitle).Append("\n\n");
@@ -128,12 +128,12 @@ namespace MalaysianGarden
         void BuildMethodPanel()
         {
             // Off the walkway on the left, deeper in, so it does not compete with the title.
-            var panel = CreatePanel("EvidenceMethod", new Vector3(-3.0f, 1.62f, 0.6f), 0.036f, 0.023f);
+            var panel = CreatePanel("EvidenceMethod", new Vector3(-2.55f, 1.62f, -4.05f), 0.070f, 0.042f);
 
             var body = new StringBuilder();
-            body.Append(Wrap(_document.method_paragraph, 44));
+            body.Append(Wrap(_document.method_paragraph, 38));
             body.Append("\n\n<b>Budget gate</b>\n");
-            body.Append(Wrap(_document.budget_line, 44));
+            body.Append(Wrap(_document.budget_line, 38));
 
             var heading = string.IsNullOrEmpty(_document.method_heading)
                 ? "How the plants were built"
@@ -186,7 +186,7 @@ namespace MalaysianGarden
 
                 var post = PostPosition(bed);
                 var panel = CreatePanel($"EvidenceBed_{bed.id}",
-                    new Vector3(post.x, BedPanelHeight, post.z), 0.030f, 0.022f);
+                    new Vector3(post.x, BedPanelHeight, post.z), 0.070f, 0.042f);
                 Show(panel, heading, body.ToString());
                 _bedPanels.Add(panel);
 
@@ -363,16 +363,18 @@ namespace MalaysianGarden
             var collider = background.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
 
+            // Opaque pale board with dark glyphs: no transparency sorting to fight, and it reads at
+            // 3 m in a headset the way a printed exhibition label does.
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
-            var material = new Material(shader) { color = new Color(0.03f, 0.06f, 0.04f, 0.88f) };
+            var material = new Material(shader) { color = new Color(0.95f, 0.94f, 0.90f, 1f) };
             background.GetComponent<MeshRenderer>().sharedMaterial = material;
 
             var panel = new Panel
             {
                 root = root,
                 background = background.transform,
-                heading = MakeText(root.transform, "Heading", headingSize, new Color(1f, 0.97f, 0.88f)),
-                body = MakeText(root.transform, "Body", bodySize, new Color(0.93f, 0.95f, 0.90f)),
+                heading = MakeText(root.transform, "Heading", headingSize, new Color(0.10f, 0.11f, 0.08f)),
+                body = MakeText(root.transform, "Body", bodySize, new Color(0.16f, 0.17f, 0.13f)),
             };
 
             _panels.Add(panel);
@@ -404,6 +406,8 @@ namespace MalaysianGarden
             // is how a panel ends up far too small for its own text.
             panel.root.SetActive(true);
             panel.Layout(MaxPanelWidth);
+            var hb = panel.heading.GetComponent<Renderer>().bounds;
+            Debug.Log($"[Panel] {panel.root.name} headLen={heading?.Length ?? -1} headBounds={hb.size} panel={panel.width:F2}x{panel.height:F2}");
         }
 
         static string Wrap(string text, int columns)
@@ -531,8 +535,8 @@ namespace MalaysianGarden
                     height = 0.5f;
                     background.localScale = new Vector3(width, height, 1f);
                     background.localPosition = Vector3.zero;
-                    heading.transform.localPosition = new Vector3(0f, height * 0.5f - padY, -0.01f);
-                    body.transform.localPosition = new Vector3(0f, 0.02f, -0.01f);
+                    heading.transform.localPosition = new Vector3(0f, height * 0.5f - padY, -0.03f);
+                    body.transform.localPosition = new Vector3(0f, 0.02f, -0.02f);
                     return;
                 }
 
@@ -554,8 +558,8 @@ namespace MalaysianGarden
                 background.localPosition = Vector3.zero;
 
                 var top = height * 0.5f - padY;
-                heading.transform.localPosition = new Vector3(0f, top, -0.01f);
-                body.transform.localPosition = new Vector3(0f, top - headingSize.y - gap, -0.01f);
+                heading.transform.localPosition = new Vector3(0f, top - 0.01f, -0.03f);
+                body.transform.localPosition = new Vector3(0f, top - headingSize.y - gap, -0.02f);
             }
         }
     }

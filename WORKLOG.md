@@ -247,3 +247,20 @@ Layout fixes: bed signs moved from the bed's entrance corner (where a 1.5 m boar
 **Found / changed:** `[Apk] result=Succeeded errors=0 size=459341078 time=00:01:24.7616881 path=Builds/Android/garden.apk`; on disk **34,683,670 B**, sha256 prefix `b30025bbd4b33248`. The Cardboard **sample** build is kept alongside it as `Builds/Android/cardboard-sample.apk` (35,236,711 B, sha256 prefix `feca744f9481b1f8`). Scene payload confirms the difference: `assets/bin/Data/level0` is 22,944 B in the garden APK vs 7,336 B in the sample APK. Note the 35 MB APK is dominated by `libil2cpp.so` (35.7 MB uncompressed) — the garden content itself adds ~340 KB, which matches the earlier 181k-triangle budget.
 **Artefacts:** `Assets/Editor/CardboardSetup.cs`, `Builds/Android/{garden,cardboard-sample}.apk`, `C:\tmp\apk4.log`.
 **Status:** ⚠️ builds proven; neither APK has run on a device — `adb devices` is still empty.
+
+### 2026-12-12 03:34 — Signage pass: panels were invisible for three separate reasons
+**What happened:** the in-world evidence boards (title, method, per-bed totals) were missing or unreadable in every still; each cause was independent and is now fixed and re-verified from a fresh Windows build.
+**Found / changed:**
+1. `EvidencePanels` never ran in a build capture: the component was not on the rig (only a play-mode `[RuntimeInitializeOnLoadMethod]` created it), and `GardenCapture.Capture` runs in edit mode where that hook never fires. Fixed by adding the component in `GardenBuild.CreateRig` and by building it explicitly in `Capture` before `camera.Render()`.
+2. Boards were black-on-black: the background material was `new Color(0.03f,0.06f,0.04f,0.88f)` while the glyphs were pale, so light text sat behind a 88%-opaque dark quad. Now the board is opaque pale `(0.95,0.94,0.90,1)` with dark glyphs `(0.10,0.11,0.08)` / `(0.16,0.17,0.13)` — no transparency sorting involved.
+3. Headings were being swallowed by the board quad: `TextMesh` at local z = -0.01 sat behind the panel's own quad under the transparent queue. Heading moved to z = -0.03 and body to z = -0.02, in **both** the measured and the zero-bounds fallback branch of `Panel.Layout`.
+Also: bed name boards were rotated ±90° so their glyphs read mirrored from the entrance — now both quad and `TextMesh` keep Unity's default -Z facing; sign moved from bed centre to the bed's front corner (centre of a 3.6 m deep bed is 8 m from the spawn), board shrunk 1.35x0.42 → 1.10x0.34, character size 0.021 → 0.017.
+Panel geometry now: title `(0, 2.05, -4.9)` at 0.090/0.055; method `(-2.55, 1.62, -4.05)` at 0.070/0.042, wrapped at 38 columns; per-bed cost cards 0.070/0.042 beside each name board.
+**Artefacts:** `Assets/Scripts/Runtime/EvidencePanels.cs`, `Assets/Editor/GardenBuild.cs`, `Assets/Editor/GardenCapture.cs`, `Assets/Scenes/Garden.unity`, `Builds/Windows/` (115 MB, 17 s build), stills `C:/tmp/pp10.png`.
+**Status:** ✅ confirmed — build `[Build] Succeeded errors=0 size=115 MB`, player screenshot shows all three boards legible with the reticle centred.
+
+### 2026-12-12 03:34 — Unity MCP package stashed out of the project
+**What happened:** the attempted Unity MCP bridge (git package + `McpBridgeStarter`) was never able to connect, and leaving a git-URL package in `Packages/manifest.json` would make the project un-importable offline.
+**Found / changed:** `git stash push -m "unity-mcp package experiment" -- Packages/manifest.json Packages/packages-lock.json` keeps it recoverable; `Assets/Editor/McpBridgeStarter.cs` deleted. Project rebuilds clean without it (115 MB, 14 s). Blender MCP stays usable — it is an add-on outside the repo.
+**Artefacts:** `Packages/manifest.json` restored to the state without `com.coplaydev.unity-mcp`.
+**Status:** ✅ confirmed (stash list: `unity-mcp package experiment`).

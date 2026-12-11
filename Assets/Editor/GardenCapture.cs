@@ -109,6 +109,16 @@ namespace MalaysianGarden.EditorTools
             var reticle = Object.FindFirstObjectByType<Reticle>();
             if (reticle != null) reticle.BuildNow();
 
+            // The evidence panels are normally created by a play-mode hook; build them here so a
+            // still review sees the same signage the visitor does.
+            var panels = Object.FindFirstObjectByType<EvidencePanels>();
+            if (panels == null)
+            {
+                var host = new GameObject("EvidencePanels");
+                panels = host.AddComponent<EvidencePanels>();
+            }
+            panels.Rebuild();
+
             // Stand where a visitor would start: on the path, looking across the beds.
             var rig = camera.transform.parent;
             if (rig != null) rig.position = rigPosition;

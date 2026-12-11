@@ -196,38 +196,40 @@ namespace MalaysianGarden.EditorTools
             // entrance edge put a 1.5 m board exactly where the visitor spawns, so the bed's own
             // label filled the opening view instead of the plants.
             var side = bed.center[0] < 0f ? -1f : 1f;
+            // Stand it at the bed's entrance corner, not its centre: a sign at the centre of a
+            // 3.6 m deep bed is 8 m from the visitor and its small print is unreadable.
             var postAt = new Vector3(
-                bed.center[0] + side * (bed.size[0] * 0.5f + 0.40f),
+                bed.center[0] + side * (bed.size[0] * 0.5f + 0.25f),
                 0f,
-                bed.center[1]);
+                bed.center[1] - bed.size[1] * 0.5f - 0.30f);
 
             var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             post.name = $"LabelPost_{bed.id}";
-            post.transform.position = postAt + new Vector3(0f, 0.55f, 0f);
-            post.transform.localScale = new Vector3(0.05f, 0.55f, 0.05f);
+            post.transform.position = postAt + new Vector3(0f, 0.47f, 0f);
+            post.transform.localScale = new Vector3(0.05f, 0.47f, 0.05f);
             post.GetComponent<MeshRenderer>().sharedMaterial =
                 MaterialAsset("post_wood", "Standard", new Color(0.24f, 0.17f, 0.11f));
 
             var paper = MaterialAsset("board_paper", "Standard", new Color(0.95f, 0.93f, 0.86f));
 
-            // One face, aimed at the path the visitor walks in from (-Z). A blank back is honest signage:
-            // a text mesh seen from behind would read mirrored, so there is deliberately only one.
+            // One face, aimed at the visitor walking in from -Z. A text mesh seen from behind would
+            // read mirrored, so the board and its glyphs both keep Unity's default -Z facing.
             var board = GameObject.CreatePrimitive(PrimitiveType.Quad);
             board.name = $"LabelBoard_{bed.id}";
-            board.transform.position = postAt + new Vector3(0f, 1.16f, 0f);
-            board.transform.rotation = Quaternion.Euler(0f, side * 90f, 0f);   // face the walkway
-            board.transform.localScale = new Vector3(1.35f, 0.42f, 1f);
+            board.transform.position = postAt + new Vector3(0f, 1.00f, 0f);
+            board.transform.rotation = Quaternion.identity;                     // face the walkway
+            board.transform.localScale = new Vector3(1.10f, 0.34f, 1f);
             board.GetComponent<MeshRenderer>().sharedMaterial = paper;
 
             var text = new GameObject($"LabelText_{bed.id}");
             text.transform.position = board.transform.position + new Vector3(0f, 0f, -0.012f);
-            text.transform.rotation = Quaternion.Euler(0f, -side * 90f, 0f);   // glyphs face -Z by default
+            text.transform.rotation = Quaternion.identity;                       // glyphs face -Z
             var mesh = text.AddComponent<TextMesh>();
             mesh.text = $"<b>{bed.label_my}</b>\n<size=30><i>{bed.label_en}</i></size>\n" +
                         "<size=22>3 stages: seedling / mature / flowering</size>";
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.characterSize = 0.021f;
+            mesh.characterSize = 0.017f;
             mesh.fontSize = 72;
             mesh.richText = true;
             mesh.color = new Color(0.10f, 0.08f, 0.05f);
@@ -319,6 +321,9 @@ namespace MalaysianGarden.EditorTools
 
             rig.AddComponent<StartupScreenshot>();
             rig.AddComponent<ComfortSelfTest>();
+            // The FYP evidence panels (title, method, per-bed totals) build themselves at startup
+            // from Resources/Garden/evidence.json, so the rig only has to carry the component.
+            rig.AddComponent<EvidencePanels>();
         }
     }
 }
