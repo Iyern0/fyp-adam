@@ -66,3 +66,44 @@
 - Real Maya 2027 (`mayapy.exe`, exit 0, 26s): imported FBX, smoothed **92 meshes**, wired **13/13 `standardSurface` PBR shaders**, created **3 lights** in `Preview_Lighting_GRP`, and saved `maya_export/hibiscus_bunga_raya.ma` (**48,091,129 B**).
 **Artefacts:** `hibiscus_blender.py`, `hibiscus_maya_import.py`, `maya_export/hibiscus_bunga_raya.ma`, `maya_export/hibiscus_bunga_raya.fbx`, `maya_export/hibiscus_bunga_raya.usdc`, `WORKLOG.md`.
 **Status:** ✅ confirmed in both real Blender 5.3.1 and real Maya 2027
+
+---
+
+### 2026-12-11 13:20 — Published to GitHub; deck's "Create & publish" dead-ended on retry
+**What happened:** The deck plugin created `Iyern0/fyp-adam` but never pushed; a manual push then failed with `HTTP 408`. Pushed for real after raising git's HTTP buffers.
+**Found / changed:**
+- Repo payload is **143.8 MB / 103 files** (largest: `maya_export/hibiscus_bunga_raya.ma` 48.1 MB, `.fbx` 29.6 MB, `.usdc` 8.5 MB). A one-shot 143 MB push over HTTPS returned `RPC failed; HTTP 408` at default settings.
+- Working config: `http.postBuffer=524288000`, `http.version=HTTP/1.1`, push with `-c core.compression=0`. Result: `* [new branch] master -> master`, pack **126.60 MiB**, ~3.5 min.
+- Verified: remote `refs/heads/master = ef2e022` (= local HEAD), `master...origin/master` tracking, `gh repo view` → `isEmpty:false`, `defaultBranchRef:master`.
+- Deck's own failure, from `~/.dsh/profiles/desktop/.dsh-mattskillsdeck-cache/logs/2026-12-11.log`: `exec.run {argv0:"gh", via:"publish", exitCode:1}` → `gh.exec {cmd:"repo:create", kind:"network"}` → `repo.init {route:"existing", ok:false, reason:"fail:already-exists"}`. The repo already existed (created by the first attempt), so `gh repo create` exited 1 and the flow aborted **before** `git push`. `error.normalize` guessed `network` from a bare `exit:1`, hence the "未识别的原因" message.
+- Plugin defects noted, NOT patched this round: `tracker/rooms/github/write/init-project.js:187-196` aborts on `already-exists` instead of continuing to push (not idempotent); `lib/publishFlow.js` sets `halfCreated:false` for `already-exists` so the UI only offers "去查看"; `gitFail` labels gh stderr as "git 原话".
+**Artefacts:** `.git/config` (http.postBuffer, http.version), remote branch `master` on `Iyern0/fyp-adam`, `WORKLOG.md` (this entry).
+**Status:** ✅ confirmed — push verified against the remote, not inferred
+
+---
+
+### 2026-12-11 14:48 — Matt Pocock skills setup wired to GitHub
+**What happened:** Ran `/setup-matt-pocock-skills` for this repo: GitHub Issues as tracker, default triage vocabulary, single-context domain docs.
+**Found / changed:**
+- Wrote `AGENTS.md` (new, repo had none) with the `## Agent skills` block — Issue tracker / Triage labels / Domain docs ("single-context — one `GLOSSARY.md` at the repo root, architecture decisions in `docs/adr/`").
+- Seeded `docs/agents/issue-tracker.md` (GitHub template, `PRs as a request surface: no`), `docs/agents/triage-labels.md` (all five roles map to themselves), `docs/agents/domain.md` (template + explicit `Layout: single-context` line).
+- GitHub labels: created 9 (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`); `wontfix` already existed. All 10 verified present via `gh label list`.
+- Deliberately NOT created: `GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/` — the skills create those lazily on the first real term/decision. No `CONTEXT.md` / `CONTEXT-MAP.md` existed, so no rename was needed.
+- Deck chain re-queried against the live GUI: **10/10 steps done, `chainState:allDone`** (`tracker:initialized` = `docs/agents/issue-tracker.md` exists, now green).
+**Artefacts:** `AGENTS.md`, `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`, GitHub labels, `WORKLOG.md`.
+**Status:** ✅ confirmed by the plugin's own chain check (10/10)
+
+---
+
+### 2026-12-11 15:11 — VR Malaysian plant garden: design spec written
+**What happened:** Brainstormed the FYP project (VR world showcasing Malaysian plants) and wrote the approved design spec. Decisions taken with the owner in four rounds of questions.
+**Found / changed:**
+- **Hardware reality:** no headset owned; owner plans a slide-in-phone viewer → **3DoF, viewer button only**. This rules Unreal out (Epic dropped Cardboard) and sets the target to Unity 6 + Cardboard XR plugin, Android APK.
+- **Cardboard XR plugin facts (official docs, not memory):** Unity **6000.0.58f2+**, install via Package Manager → Add package from Git URL `https://github.com/googlevr/cardboard-xr-plugin.git`, min API 26 / target API 35, IL2CPP, ARM64, Input System (New), Landscape Left, Optimised Frame Pacing off, OpenGLES3 or Vulkan, Gradle deps `androidx.appcompat:1.6.1` + `play-services-vision:20.1.3` + `material:1.12.0` + `protobuf-javalite:3.19.4`, XR Plug-in Management → Cardboard XR Plugin.
+- **Scope chosen:** 30×30 m walled kampung garden, **free-roam teleport** (owner's pick, over the cheaper guided path), **3 hero species** — Bunga Raya (existing hibiscus), Bunga Telang (*Clitoria ternatea*), Pandan (*Pandanus amaryllifolius*) — plus instanced filler.
+- **Budget set:** ≤250k tris / ≤120 draw calls / 60 FPS / ≤150 MB APK, enforced by `Assets/Editor/BudgetGate.cs`. Quest 3's 1.3–1.8 M tri budget is the wrong yardstick for a phone and was explicitly not borrowed.
+- **Pipeline:** `tools/build_plant.py <species>` → 4 LODs (15k/5k/1.5k/billboard) + 1024 atlas + `manifest.json`; hybrid near-mesh/far-billboard follows the 2025 Quest vegetation study.
+- **Timeline:** 6–8 weeks, M0 = Hello Cardboard APK on device before anything else.
+- Research note: `web_search` and `searxng` were both down (DeepSeek 402 / CAPTCHA); `exa` carried the research until it hit its rate limit.
+**Artefacts:** `docs/superpowers/specs/2026-12-11-vr-malaysian-plant-garden-design.md`.
+**Status:** ⚠️ provisional — design approved by owner, but open questions remain (phone model, viewer model, hard deadline, Malay audio).
