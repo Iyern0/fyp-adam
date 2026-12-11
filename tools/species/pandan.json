@@ -1,0 +1,12 @@
+{
+  "key": "pandan",
+  "display": "Pandanus amaryllifolius",
+  "common": "Pandan",
+  "status": "HERO_C",
+  "module": "../blender/species/pandan.py",
+  "entry": "build_plant",
+  "export_for_maya": false,
+  "lod_tris": { "0": 15000, "1": 5000, "2": 1800, "3": 2 },
+  "lod_drop_m": { "1": 0.03, "2": 0.10 },
+  "notes": "Clump asset: pot + three rosettes. Leaves are 0.45-0.85 m straps with a pale sheath; the sheath is a separate material so LOD2 can drop it once the leaf is too small to read."
+}

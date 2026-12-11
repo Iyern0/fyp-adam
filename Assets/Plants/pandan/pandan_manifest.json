@@ -1,0 +1,60 @@
+{
+  "species": "pandan",
+  "display": "Pandanus amaryllifolius",
+  "common": "Pandan",
+  "status": "HERO_C",
+  "unit": "metre",
+  "up_axis": "Y",
+  "source_parts": 3,
+  "source_tris": 4422,
+  "textures_embedded": false,
+  "lods": {
+    "0": {
+      "kind": "mesh",
+      "file": "pandan_LOD0.fbx",
+      "tris": 4422,
+      "requested_tris": 15000,
+      "parts": 3,
+      "dropped_below_m": 0.0
+    },
+    "1": {
+      "kind": "mesh",
+      "file": "pandan_LOD1.fbx",
+      "tris": 4422,
+      "requested_tris": 5000,
+      "parts": 3,
+      "dropped_below_m": 0.03
+    },
+    "2": {
+      "kind": "mesh",
+      "file": "pandan_LOD2.fbx",
+      "tris": 1799,
+      "requested_tris": 1800,
+      "parts": 3,
+      "dropped_below_m": 0.1
+    },
+    "3": {
+      "kind": "billboard",
+      "file": "pandan_Billboard.fbx",
+      "tris": 2,
+      "texture": "pandan_Billboard.png",
+      "render_engine": "BLENDER_EEVEE",
+      "width_m": 1.122,
+      "height_m": 0.851
+    }
+  },
+  "bounds_m": {
+    "x": [
+      -0.488,
+      0.569
+    ],
+    "y": [
+      -0.574,
+      0.548
+    ],
+    "z": [
+      0.0,
+      0.851
+    ]
+  }
+}

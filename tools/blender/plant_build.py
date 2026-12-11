@@ -180,6 +180,18 @@ def render_billboard(above_ground, png_path, size=512):
     bpy.context.scene.camera = cam
 
     scene = bpy.context.scene
+    # reset_scene() removed the startup lamp, so light the sprite ourselves:
+    # two suns crosslight the silhouette and a grey world fills the shadows.
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("Billboard_world")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.78, 0.80, 0.84, 1.0)
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+    for name, energy, z_rot in (("Billboard_key", 4.0, 90.0), ("Billboard_fill", 1.8, -90.0)):
+        lamp = bpy.data.objects.new(name, bpy.data.lights.new(name, "SUN"))
+        lamp.data.energy = energy
+        lamp.rotation_euler = (math.radians(65.0), 0.0, math.radians(z_rot))
+        scene.collection.objects.link(lamp)
     scene.render.resolution_x = size
     scene.render.resolution_y = size
     scene.render.resolution_percentage = 100
@@ -246,9 +258,22 @@ def build_billboard_card(above_ground, png_path, name):
     return ob, {"width_m": round(width, 3), "height_m": round(height, 3)}
 
 
+def reset_scene():
+    """Empty the startup scene: its default Cube is 2 m wide at the origin and
+    lands in front of the orthographic billboard camera as a grey slab."""
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for col in list(bpy.data.collections):
+        bpy.data.collections.remove(col)
+    for me in list(bpy.data.meshes):
+        if me.users == 0:
+            bpy.data.meshes.remove(me)
+
+
 # ------------------------------------------------------------------------ main
 def main():
     species_key, out_dir, lod_spec = argv_after_ddash()[:3]
+    reset_scene()
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     cfg_path = os.path.join(repo_root, "tools", "species", species_key + ".json")
     with open(cfg_path, "r", encoding="utf-8") as fh:
