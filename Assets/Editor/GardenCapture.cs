@@ -42,6 +42,20 @@ namespace MalaysianGarden.EditorTools
 
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
+            // The scene ships empty of plants, so build them the way the player does.
+            var spawner = Object.FindFirstObjectByType<GardenSpawner>();
+            if (spawner == null)
+            {
+                Debug.LogError("[Capture] scene has no GardenSpawner");
+                return;
+            }
+            var spawned = spawner.Spawn();
+            if (spawned == 0)
+            {
+                Debug.LogError("[Capture] spawner produced no plants");
+                return;
+            }
+
             var camera = Object.FindFirstObjectByType<Camera>();
             if (camera == null)
             {
@@ -72,6 +86,14 @@ namespace MalaysianGarden.EditorTools
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(target);
             Object.DestroyImmediate(texture);
+
+            // Undo the spawn: the scene on disk stays lean and the next capture starts clean.
+            foreach (var identity in Object.FindObjectsByType<PlantIdentity>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (identity != null) Object.DestroyImmediate(identity.gameObject);
+            }
+
             Debug.Log($"[Capture] wrote {path}");
         }
     }

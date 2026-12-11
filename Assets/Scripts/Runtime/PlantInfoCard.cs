@@ -1,14 +1,9 @@
+using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace MalaysianGarden
 {
-    /// <summary>Identifies a plant instance for the info card and the budget report.</summary>
-    public class PlantIdentity : MonoBehaviour
-    {
-        public string species;
-        public string commonName;
-    }
-
     /// <summary>
     /// Gaze at a plant for <see cref="dwellSeconds"/> and a bilingual card appears just
     /// below the visitor's eyeline. Built from a quad plus TextMesh so the project needs
@@ -19,9 +14,11 @@ namespace MalaysianGarden
     {
         public float dwellSeconds = 0.9f;
         public float maxDistance = 14f;
+        public int wrapColumns = 46;
 
         Camera _camera;
         GameObject _card;
+        Transform _background;
         TextMesh _title;
         TextMesh _body;
         float _dwell;
@@ -38,37 +35,36 @@ namespace MalaysianGarden
         {
             _card = new GameObject("InfoCard");
             _card.transform.SetParent(transform, false);
-            _card.transform.localPosition = new Vector3(0f, -0.30f, 1.10f);
+            _card.transform.localPosition = new Vector3(0f, -0.26f, 1.10f);
             _card.transform.localRotation = Quaternion.identity;
 
             var background = GameObject.CreatePrimitive(PrimitiveType.Quad);
             background.name = "CardBackground";
             background.transform.SetParent(_card.transform, false);
             background.transform.localPosition = new Vector3(0f, 0f, 0.02f);
-            background.transform.localScale = new Vector3(1.35f, 0.46f, 1f);
             Destroy(background.GetComponent<Collider>());
 
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
-            var material = new Material(shader) { color = new Color(0.03f, 0.06f, 0.04f, 0.85f) };
+            var material = new Material(shader) { color = new Color(0.03f, 0.06f, 0.04f, 0.88f) };
             background.GetComponent<MeshRenderer>().sharedMaterial = material;
+            _background = background.transform;
 
-            _title = MakeText("Title", new Vector3(0f, 0.120f, 0.01f), 0.021f);
-            _body = MakeText("Body", new Vector3(0f, 0.010f, 0.01f), 0.016f);
+            _title = MakeText("Title", 0.030f, new Color(1f, 0.97f, 0.88f));
+            _body = MakeText("Body", 0.022f, new Color(0.93f, 0.95f, 0.90f));
         }
 
-        TextMesh MakeText(string name, Vector3 position, float characterSize)
+        TextMesh MakeText(string name, float characterSize, Color color)
         {
             var go = new GameObject(name);
             go.transform.SetParent(_card.transform, false);
-            go.transform.localPosition = position;
 
             var mesh = go.AddComponent<TextMesh>();
             mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            mesh.fontSize = 64;
+            mesh.fontSize = 0;                 // font's own default size; world size comes from characterSize
             mesh.characterSize = characterSize;
             mesh.anchor = TextAnchor.UpperCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.color = new Color(0.95f, 0.96f, 0.92f);
+            mesh.color = color;
             mesh.richText = true;
             go.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
             return mesh;
@@ -102,17 +98,64 @@ namespace MalaysianGarden
         public void Show(string species, string commonName)
         {
             var info = PlantLibrary.Info(species);
-            _title.text = info == null
-                ? commonName
-                : $"{info.name_my}  -  {info.name_en}";
-            var malay = info?.about_my ?? "";
-            var english = info?.about_en ?? "";
-            _body.text = $"{malay}\n{english}\n<i>{species}</i>";
+            _title.text = info == null ? commonName : $"{info.name_my}  -  {info.name_en}";
+            _body.text = Wrap(info?.about_my ?? "", info?.about_en ?? "", species);
+            Layout();
             _card.SetActive(true);
         }
 
         /// <summary>Used by the editor capture tool to render the card for review.</summary>
         public void Preview(string species, string commonName) => Show(species, commonName);
+
+        /// <summary>
+        /// Fit the panel to the text instead of guessing: a fixed 1.35 x 0.46 m quad clipped
+        /// both paragraphs on the first run, so measure the two TextMeshes and size around them.
+        /// </summary>
+        void Layout()
+        {
+            var titleBounds = _title.GetComponent<Renderer>().bounds.size;
+            var bodyBounds = _body.GetComponent<Renderer>().bounds.size;
+
+            const float padX = 0.06f;
+            const float padY = 0.04f;
+            var width = Mathf.Max(titleBounds.x, bodyBounds.x, 0.5f) + padX * 2f;
+            var height = titleBounds.y + bodyBounds.y + padY * 3f;
+
+            _background.localScale = new Vector3(width, height, 1f);
+
+            var top = height * 0.5f - padY;
+            _title.transform.localPosition = new Vector3(0f, top, 0.01f);
+            _body.transform.localPosition = new Vector3(0f, top - titleBounds.y - padY * 0.5f, 0.01f);
+        }
+
+        string Wrap(string malay, string english, string species)
+        {
+            var text = new StringBuilder();
+            text.Append(WrapParagraph(malay));
+            text.Append('\n').Append(WrapParagraph(english));
+            text.Append($"\n<i>{species}</i>");
+            return text.ToString();
+        }
+
+        string WrapParagraph(string paragraph)
+        {
+            if (string.IsNullOrWhiteSpace(paragraph)) return "";
+
+            var lines = new List<string>();
+            var line = new StringBuilder();
+            foreach (var word in paragraph.Split(' '))
+            {
+                if (line.Length > 0 && line.Length + 1 + word.Length > wrapColumns)
+                {
+                    lines.Add(line.ToString());
+                    line.Clear();
+                }
+                if (line.Length > 0) line.Append(' ');
+                line.Append(word);
+            }
+            if (line.Length > 0) lines.Add(line.ToString());
+            return string.Join("\n", lines);
+        }
 
         void Hide()
         {

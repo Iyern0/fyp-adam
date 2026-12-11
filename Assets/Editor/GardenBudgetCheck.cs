@@ -9,10 +9,10 @@ using UnityEngine.SceneManagement;
 namespace MalaysianGarden.EditorTools
 {
     /// <summary>
-    /// Worst-case measurement of the built scene: each plant contributes its LOD0 cost
-    /// (what the phone draws when the visitor stands next to it), recorded by
-    /// <see cref="PlantStats"/> at build time. Printed in the same shape as
-    /// tools/garden_budget.py so the two can be compared line by line.
+    /// Worst-case measurement: each planned plant contributes the LOD0 cost its manifest
+    /// declares (what the phone draws when the visitor stands next to it), plus whatever the
+    /// scene itself renders. Printed in the same shape as tools/garden_budget.py so the two
+    /// can be compared line by line.
     /// </summary>
     public static class GardenBudgetCheck
     {
@@ -45,13 +45,30 @@ namespace MalaysianGarden.EditorTools
             var limit = ReadLimits();
             var bySpecies = new Dictionary<string, (int tris, int draws, int count)>();
 
-            foreach (var stats in Object.FindObjectsByType<PlantStats>(FindObjectsSortMode.None))
+            // The scene carries no plants, so read the worst case from the same data the
+            // spawner uses: every instance standing at LOD0 is what a visitor next to it sees.
+            var layout = File.Exists(LayoutPath)
+                ? JsonUtility.FromJson<GardenLayout>(File.ReadAllText(LayoutPath))
+                : null;
+
+            foreach (var plan in layout?.plants ?? new PlantPlanEntry[0])
             {
-                bySpecies.TryGetValue(stats.species, out var row);
-                bySpecies[stats.species] = (
-                    row.tris + stats.lod0_tris,
-                    row.draws + stats.lod0_draws,
-                    row.count + 1);
+                var manifestPath = $"Assets/Plants/{plan.species}/{plan.species}_manifest.json";
+                if (!File.Exists(manifestPath))
+                {
+                    Debug.LogWarning($"[Budget] no manifest for {plan.species}");
+                    continue;
+                }
+
+                var manifest = JsonUtility.FromJson<PlantManifest>(File.ReadAllText(manifestPath));
+                var lod0 = manifest?.lods_list?.FirstOrDefault(l => l.lod == 0);
+                if (lod0 == null) continue;
+
+                bySpecies.TryGetValue(plan.species, out var row);
+                bySpecies[plan.species] = (
+                    row.tris + lod0.tris * plan.count,
+                    row.draws + Mathf.Max(1, lod0.materials) * plan.count,
+                    row.count + plan.count);
             }
 
             var propsTris = 0;
@@ -60,7 +77,6 @@ namespace MalaysianGarden.EditorTools
             foreach (var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (!renderer.enabled) continue;
-                if (renderer.GetComponentInParent<PlantStats>() != null) continue;
                 var mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
                 if (mesh == null) continue;
                 propsTris += mesh.triangles.Length / 3;
