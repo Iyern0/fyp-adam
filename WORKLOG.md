@@ -172,3 +172,5 @@
 - Billboards were black quads until given an `Unlit/Transparent Cutout` material with `_Cutoff 0.35`; that material is now a real asset (`Assets/Materials/billboard_*.mat`) because inline materials are not serialisable assets.
 **Artefacts:** `Assets/Editor/{GardenBuild,GardenCapture,GardenBudgetCheck,BuildDesktop}.cs`, `Assets/Scripts/Data/PlantManifest.cs`, `Assets/Scripts/Runtime/{PlantLibrary,GazeTeleport,PlantInfoCard,DesktopRigSimulator,BillboardFaceCamera,StartupScreenshot}.cs`, `Assets/Scenes/Garden.unity`, `Assets/Materials/*.mat`; commits `c885337`, `32a61a9`; capture stills `C:/tmp/garden-view.png`, `C:/tmp/garden-close.png`.
 **Status:** ⚠️ provisional — scene and editor rendering confirmed; **the standalone build is broken** (level0 corruption) and the desktop player is not shippable yet. Editor Play mode works.
+
+> **CORRECTION to the 16:54 entry:** the commit hashes are `c885337` (garden scene) and **`80b386d`** (materials as assets, startup screenshot, desktop build target). `32a61a9` in that entry does not exist.
