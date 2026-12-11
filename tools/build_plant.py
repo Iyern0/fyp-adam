@@ -105,6 +105,17 @@ def main():
     ap.add_argument("--blender", default=DEFAULT_BLENDER)
     args = ap.parse_args()
 
+    # Validate the config before reading it, so a missing key names itself here instead of
+    # surfacing as a traceback inside the Blender module.
+    import validate_species
+    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "species", f"{args.species}.json")
+    if os.path.isfile(config_path):
+        errors, warnings, _ = validate_species.check_file(config_path)
+        for warning in warnings:
+            print(f"warning: {warning}")
+        if errors:
+            raise SystemExit(f"{args.species}.json is not valid:\n  " + "\n  ".join(errors))
+
     cfg = load_species(args.species)
     budgets = cfg["lod_tris"]
     lods = [int(v) for v in args.lods.split(",")] if args.lods else sorted(int(k) for k in budgets)

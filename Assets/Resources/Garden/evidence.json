@@ -1,0 +1,33 @@
+{
+  "project_title": "Malaysian Plant VR Garden",
+  "subtitle": "FYP \u2014 Malaysian plant VR garden",
+  "method_heading": "How the plants were built",
+  "method_paragraph": "Every species began as a procedural Blender module: modelled parts, baked PBR textures and a four-step LOD chain. The mesh set went through Maya for shading, was exported as FBX, and became one Unity prefab set per species. One mesh set per species is reused at three scales, with flowers removed for the seedling stage so a young plant does not pay for blooms.",
+  "budget_line": "1,500,000 triangles / 500 draw calls, with a minimum of 72 FPS in the headset.",
+  "species": [
+    {
+      "id": "hibiscus",
+      "malay": "Bunga Raya",
+      "scientific": "Hibiscus rosa-sinensis",
+      "common": "Hibiscus",
+      "use": "Malaysia's national flower, grown as an ornamental shrub.",
+      "fact": "Five red petals around one long staminal column."
+    },
+    {
+      "id": "telang",
+      "malay": "Bunga Telang",
+      "scientific": "Clitoria ternatea",
+      "common": "Blue pea",
+      "use": "Its petals give nasi kerabu its blue colour on the east coast.",
+      "fact": "A butterfly-shaped blue pea."
+    },
+    {
+      "id": "pandan",
+      "malay": "Pandan Wangi",
+      "scientific": "Pandanus amaryllifolius",
+      "common": "Pandan",
+      "use": "Used across Malay cooking, from nasi lemak to kuih.",
+      "fact": "Long, fragrant leaves."
+    }
+  ]
+}
