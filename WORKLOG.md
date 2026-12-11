@@ -264,3 +264,12 @@ Panel geometry now: title `(0, 2.05, -4.9)` at 0.090/0.055; method `(-2.55, 1.62
 **Found / changed:** `git stash push -m "unity-mcp package experiment" -- Packages/manifest.json Packages/packages-lock.json` keeps it recoverable; `Assets/Editor/McpBridgeStarter.cs` deleted. Project rebuilds clean without it (115 MB, 14 s). Blender MCP stays usable — it is an add-on outside the repo.
 **Artefacts:** `Packages/manifest.json` restored to the state without `com.coplaydev.unity-mcp`.
 **Status:** ✅ confirmed (stash list: `unity-mcp package experiment`).
+
+### 2026-12-12 03:42 — Android APK builds again, and it is current
+**What happened:** the failure that looked like "the Android platform module is not registered" was transient — the module installer finished registering between attempts. `SwitchActiveBuildTarget` returns `True` and the garden scene now builds as an APK.
+**Found / changed:**
+`Builds/Android/Garden.apk` **38,760,706 B**, built 2026-12-12 03:41 in 6 m 14 s. `aapt2 dump badging`: `package io.github.iyern0.fypadam`, `versionCode 1`, `versionName 0.1.0`, `minSdkVersion 32`, `targetSdkVersion 35`, `compileSdkVersion 35`. `apksigner verify --print-certs`: signed with the Android debug certificate, SHA-256 `7ee6f375…02cfcc`. Inside: `lib/arm64-v8a/libil2cpp.so` 35,748,232 B, `libunity.so` 17,536,288 B, **`libGfxPluginCardboard.so` 857,320 B** (the Cardboard XR plugin is packed), `assets/bin/Data/level0` **23,072 B** (the lean scene — plants still spawn from prefabs).
+Build log also prints `Active Input Handling is set to Both, this is unsupported on Android` — it builds, but input is the first suspect if a tap does nothing on device.
+Not verified: nothing is attached over adb on this machine, so the APK has never been launched. That is issue #1's remaining item.
+**Artefacts:** `Builds/Android/Garden.apk`, issue #1 comment (7632465803), `README.md` status line.
+**Status:** ⚠️ provisional — built and inspected, not yet run on hardware.

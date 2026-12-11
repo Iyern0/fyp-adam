@@ -4,8 +4,9 @@ A walk-through VR exhibition of three Malaysian plants — **Bunga Raya** (*Hibi
 **Bunga Telang** (*Clitoria ternatea*) and **Pandan** (*Pandanus amaryllifolius*) — modelled
 procedurally, built in Unity, and demoed on a Cardboard phone viewer.
 
-Status: **the Windows desktop build is complete and verified. The Android APK is blocked on a Unity
-licence** (see [Build the APK](#build-the-apk)); nothing else is outstanding.
+Status: **both builds exist — the Windows desktop build is verified, and `Builds/Android/Garden.apk`
+builds cleanly.** What is still unverified is the APK *running on a phone in the viewer*; see
+[Build the APK](#build-the-apk).
 
 ## Run the demo
 
