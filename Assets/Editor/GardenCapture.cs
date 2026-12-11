@@ -1,0 +1,78 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace MalaysianGarden.EditorTools
+{
+    /// <summary>
+    /// Renders a still from the visitor camera so the garden can be reviewed without
+    /// launching a player. Writes a PNG and prints its path.
+    /// </summary>
+    public static class GardenCapture
+    {
+        const string ScenePath = "Assets/Scenes/Garden.unity";
+
+        [MenuItem("Garden/Capture View")]
+        public static void CaptureFromMenu() => Capture("C:/tmp/garden-view.png");
+
+        /// <summary>Unity -batchmode -executeMethod MalaysianGarden.EditorTools.GardenCapture.CaptureBatch</summary>
+        public static void CaptureBatch()
+        {
+            Capture("C:/tmp/garden-view.png", new Vector3(0f, 0f, -8f), 4f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        /// <summary>Closer still, for checking one bed: Unity -batchmode -executeMethod …CaptureCloseBatch</summary>
+        public static void CaptureCloseBatch()
+        {
+            Capture("C:/tmp/garden-close.png", new Vector3(7f, 0f, 8f), -6f, 180f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        public static void Capture(string path) => Capture(path, new Vector3(0f, 0f, -8f), 4f);
+
+        public static void Capture(string path, Vector3 rigPosition, float pitch, float yaw = 0f)
+        {
+            if (!File.Exists(ScenePath))
+            {
+                Debug.LogError($"[Capture] no scene at {ScenePath}");
+                return;
+            }
+
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+            var camera = Object.FindFirstObjectByType<Camera>();
+            if (camera == null)
+            {
+                Debug.LogError("[Capture] no camera in scene");
+                return;
+            }
+
+            // Stand where a visitor would start: on the path, looking across the beds.
+            var rig = camera.transform.parent;
+            if (rig != null) rig.position = rigPosition;
+            camera.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            camera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
+            var previous = camera.targetTexture;
+            camera.targetTexture = target;
+            camera.Render();
+
+            RenderTexture.active = target;
+            var texture = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+            texture.Apply();
+
+            camera.targetTexture = previous;
+            RenderTexture.active = null;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "C:/tmp");
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(texture);
+            Debug.Log($"[Capture] wrote {path}");
+        }
+    }
+}

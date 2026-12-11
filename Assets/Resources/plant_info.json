@@ -1,0 +1,25 @@
+{
+  "plants": [
+    {
+      "species": "hibiscus",
+      "name_my": "Bunga Raya",
+      "name_en": "Hibiscus rosa-sinensis",
+      "about_my": "Bunga kebangsaan Malaysia. Lima kelopak merah dengan benang sari panjang yang menonjol.",
+      "about_en": "Malaysia's national flower. Five red petals around one long staminal column."
+    },
+    {
+      "species": "telang",
+      "name_my": "Bunga Telang",
+      "name_en": "Clitoria ternatea",
+      "about_my": "Bunga biru ungu berbentuk rama-rama. Kelopaknya memberi warna biru pada nasi kerabu di Pantai Timur.",
+      "about_en": "A butterfly-shaped blue pea. Its petals give nasi kerabu its blue colour on the east coast."
+    },
+    {
+      "species": "pandan",
+      "name_my": "Pandan Wangi",
+      "name_en": "Pandanus amaryllifolius",
+      "about_my": "Daun panjang dan harum, selalu digunakan dalam masakan seperti nasi lemak dan kuih.",
+      "about_en": "Long fragrant leaves, used across Malay cooking from nasi lemak to kuih."
+    }
+  ]
+}

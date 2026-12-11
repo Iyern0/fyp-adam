@@ -2,10 +2,34 @@
   "version": 1,
   "budget": { "max_tris": 1500000, "max_draw_calls": 500 },
   "lod_distance_m": { "lod0": 8, "lod1": 20, "lod2": 35 },
-  "notes": "Planting plan for the Malaysian garden. Worst case is every instance at LOD0; typical mix is what the LOD switch distances actually leave on screen when the visitor stands in the middle of the bed.",
+  "notes": "Planting plan for the Malaysian garden. Worst case is every instance at LOD0; typical mix is what the LOD switch distances actually leave on screen when the visitor stands in the middle of the bed. origin is [x, z] in metres.",
   "plants": [
-    { "species": "hibiscus", "count": 6, "lod_mix": { "0": 0.33, "1": 0.33, "2": 0.22, "3": 0.12 } },
-    { "species": "telang", "count": 5, "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 } },
-    { "species": "pandan", "count": 10, "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 } }
+    {
+      "species": "hibiscus",
+      "count": 6,
+      "bed": "hibiscus-bed",
+      "origin": [-7.0, 1.0],
+      "spacing": 2.4,
+      "rotation": 0,
+      "lod_mix": { "0": 0.33, "1": 0.33, "2": 0.22, "3": 0.12 }
+    },
+    {
+      "species": "telang",
+      "count": 5,
+      "bed": "telang-bed",
+      "origin": [0.0, -1.5],
+      "spacing": 1.7,
+      "rotation": 35,
+      "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 }
+    },
+    {
+      "species": "pandan",
+      "count": 10,
+      "bed": "pandan-bed",
+      "origin": [7.0, 1.0],
+      "spacing": 1.9,
+      "rotation": 0,
+      "lod_mix": { "0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1 }
+    }
   ]
 }
