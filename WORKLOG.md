@@ -107,3 +107,15 @@
 - Research note: `web_search` and `searxng` were both down (DeepSeek 402 / CAPTCHA); `exa` carried the research until it hit its rate limit.
 **Artefacts:** `docs/superpowers/specs/2026-12-11-vr-malaysian-plant-garden-design.md`.
 **Status:** ⚠️ provisional — design approved by owner, but open questions remain (phone model, viewer model, hard deadline, Malay audio).
+
+---
+
+### 2026-12-11 15:19 — Spec broken into 13 tickets on GitHub
+**What happened:** Ran the `to-tickets` flow (skill is user-invocable only, so its SKILL.md was read and followed) and published the plant-garden plan as GitHub issues in `Iyern0/fyp-adam`.
+**Found / changed:**
+- 13 tracer-bullet tickets, `#1`–`#13`, each demoable on its own, all labelled `ready-for-agent`.
+- Blocking edges wired as GitHub **native issue dependencies** (not body text): 18 edges, all confirmed by reading back `issue_dependencies_summary`. `#1` is the only unblocked ticket (`blocked_by: 0`), `#2` shows `blocked_by: 1`, `#13` shows `blocked_by: 3`.
+- Parallelism in the graph: `#8` (Bunga Telang) and `#9` (Pandan) both open once `#5` lands; `#11` (comfort polish) opens straight off `#2`.
+- Publish script kept outside the repo at `C:\tmp\publish-tickets.sh` (bash + heredocs, so it was written as a file rather than an inline command).
+**Artefacts:** GitHub issues `#1`–`#13`, `C:\tmp\publish-tickets.sh`, `WORKLOG.md`.
+**Status:** ✅ confirmed — dependency edges verified by API readback, not by the create calls succeeding.
