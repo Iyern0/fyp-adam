@@ -29,6 +29,7 @@ import importlib.util
 import json
 import math
 import os
+import shutil
 import sys
 import traceback
 
@@ -378,10 +379,22 @@ def main():
               f"{len(used_material_names(lod_ob))} materials (asked {budget}) -> {fbx}")
         bpy.data.objects.remove(lod_ob, do_unlink=True)
 
+    # Unity's JsonUtility cannot read the "0".."3" keys above, so also emit an array
+    manifest["lods_list"] = [
+        dict(lod=int(key), **manifest["lods"][key])
+        for key in sorted(manifest["lods"], key=int)
+    ]
+
     manifest_path = os.path.join(out_dir, species_key + "_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
     print(f"[plant_build] manifest -> {manifest_path}")
+
+    # Unity reads manifests through Resources.Load at runtime, so mirror it there.
+    res_dir = os.path.join(repo_root, "Assets", "Resources", "Plants")
+    os.makedirs(res_dir, exist_ok=True)
+    shutil.copyfile(manifest_path, os.path.join(res_dir, species_key + "_manifest.json"))
+    print(f"[plant_build] manifest mirrored -> {res_dir}")
 
 
 if __name__ == "__main__":

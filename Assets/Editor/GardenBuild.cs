@@ -147,11 +147,8 @@ namespace MalaysianGarden.EditorTools
                     continue;
                 }
 
-                var instance = Object.Instantiate(asset, root.transform);
-                instance.name = $"LOD{entry.lod}";
-                // Plants are authored with the soil disc at y = 0; roots below it simply sink
-                // into the ground plane, which reads correctly, so no vertical offset here.
-                instance.transform.localPosition = Vector3.zero;
+                var instance = RebuildFromModel(asset, root.transform, $"LOD{entry.lod}");
+                if (instance == null) continue;
 
                 var renderers = instance.GetComponentsInChildren<MeshRenderer>();
                 if (entry.kind == "billboard")
@@ -183,6 +180,49 @@ namespace MalaysianGarden.EditorTools
 
             AddGazeCollider(root, manifest);
             return true;
+        }
+
+        /// <summary>
+        /// Re-creates an imported model as plain GameObjects instead of instancing the model
+        /// asset. Instancing an FBX asset writes prefab-instance references that the built
+        /// player cannot resolve: the player then reports the scene file as corrupted and
+        /// nothing renders. Copying mesh and material references keeps the scene buildable.
+        /// </summary>
+        static GameObject RebuildFromModel(GameObject model, Transform parent, string name)
+        {
+            var filters = model.GetComponentsInChildren<MeshFilter>(true);
+            if (filters.Length == 0)
+            {
+                Debug.LogError($"[Garden] model {model.name} has no MeshFilter");
+                return null;
+            }
+
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+
+            foreach (var source in filters)
+            {
+                if (source.sharedMesh == null) continue;
+
+                var part = new GameObject(source.name);
+                part.transform.SetParent(root.transform, false);
+                part.transform.localPosition = source.transform.localPosition;
+                part.transform.localRotation = source.transform.localRotation;
+                part.transform.localScale = source.transform.localScale;
+
+                part.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+
+                var sourceRenderer = source.GetComponent<MeshRenderer>();
+                var renderer = part.AddComponent<MeshRenderer>();
+                if (sourceRenderer != null)
+                {
+                    renderer.sharedMaterials = sourceRenderer.sharedMaterials;
+                    renderer.shadowCastingMode = sourceRenderer.shadowCastingMode;
+                    renderer.receiveShadows = sourceRenderer.receiveShadows;
+                }
+            }
+
+            return root;
         }
 
         /// <summary>
