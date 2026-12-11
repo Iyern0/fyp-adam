@@ -9,7 +9,7 @@ namespace MalaysianGarden.EditorTools
     public static class BuildDesktop
     {
         const string ScenePath = "Assets/Scenes/Garden.unity";
-        const string OutputPath = "C:/tmp/garden-player/Garden.exe";
+        const string OutputPath = "Builds/Windows/Garden.exe";
 
         [MenuItem("Garden/Build Windows Player")]
         public static void FromMenu() => Build();

@@ -188,6 +188,7 @@ namespace MalaysianGarden.EditorTools
             teleport.rigRoot = rig.transform;
 
             eye.AddComponent<PlantInfoCard>();
+            eye.AddComponent<Reticle>();
 
             var simulator = rig.AddComponent<DesktopRigSimulator>();
             simulator.view = camera;
