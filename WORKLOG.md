@@ -273,3 +273,9 @@ Build log also prints `Active Input Handling is set to Both, this is unsupported
 Not verified: nothing is attached over adb on this machine, so the APK has never been launched. That is issue #1's remaining item.
 **Artefacts:** `Builds/Android/Garden.apk`, issue #1 comment (7632465803), `README.md` status line.
 **Status:** ⚠️ provisional — built and inspected, not yet run on hardware.
+
+### 2026-12-15 02:22 — Disk footprint of the project and its toolchains
+**What happened:** measured what the FYP project and its DCC installs cost on C:.
+**Found / changed:** project root `C:\Users\kiifu\Desktop\fyp adam` = **4.1 GB** (`Library` 3.5 GB of which `Library/Bee` 3.1 GB build cache; `Builds` 187 MB = Windows 117 MB + Android 71 MB; `.git` 186 MB; `maya_export` 140 MB; `Assets` 75 MB). Blender 5.3 install = **963 MB** (`C:\Program Files\Blender Foundation\Blender 5.3`) + 1 MB user config. Autodesk = **12 GB** (`Maya2027` 6.1 GB, `Bifrost` 1.4 GB, `AdODIS` 1.4 GB, `Arnold` 954 MB, `Flow` 634 MB, `MayaUSD` 596 MB, `Genuine Service` 419 MB, rest <150 MB) + ~206 MB user data in `AppData\Local\Autodesk`. Not asked but relevant: Unity editor 6000.0.58f2 = 13 GB, Android SDK 13 GB, `~/.gradle` 6.5 GB, `C:\tmp` 6.7 GB (incl. `UnitySetup64-6000.0.58f2.exe` 3.8 GB, `android-module.exe` 478 MB). C: has 36 GB free of 475 GB (93% used).
+**Artefacts:** none (read-only measurement).
+**Status:** ✅ confirmed — `du -sh` on each path.
